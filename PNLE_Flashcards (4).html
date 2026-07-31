@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PNLE Med-Surg Flashcards & Quiz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+
+  :root{
+    --paper:#EEF2F1;
+    --paper-2:#E4EBE9;
+    --ink:#152524;
+    --ink-soft:#3E5450;
+    --teal:#0F6E56;
+    --teal-dark:#085041;
+    --coral:#D8483F;
+    --coral-soft:#F3D9D6;
+    --gold:#BA7517;
+    --card-bg:#FBFAF7;
+    --card-bg-back:#FFFDF9;
+    --line:#C6D2CE;
+    --shadow-rgb: 21,37,34;
+    --shadow: 0 1px 2px rgba(var(--shadow-rgb),0.06), 0 8px 24px rgba(var(--shadow-rgb),0.08);
+    --shadow-lift: 0 4px 8px rgba(var(--shadow-rgb),0.08), 0 16px 36px rgba(var(--shadow-rgb),0.14);
+    --ease-snap: cubic-bezier(.34,1.4,.64,1);
+    --ease-out: cubic-bezier(.22,.9,.32,1);
+    --dur-fast: 0.16s;
+    --dur-base: 0.26s;
+    --dur-slow: 0.5s;
+
+    --review-bg:#F3D9D6; --review-border:#E7B7B1; --review-text:#7A2A22; --review-bg-hover:#F3CFC9;
+    --know-bg:#D9ECD3; --know-border:#AACF9C; --know-text:#2B5E20; --know-bg-hover:#CDE6C4;
+    --tag-bg-default:#DDEAE6; --tag-text-default:#085041;
+
+    --good-rgb: 15,110,86;
+    --bad-rgb: 216,72,63;
+  }
+
+  [data-theme="dark"]{
+    --paper:#151C1A;
+    --paper-2:#1D2724;
+    --ink:#E9EFEC;
+    --ink-soft:#93A8A2;
+    --teal:#3FCBA3;
+    --teal-dark:#59E0BB;
+    --coral:#FF8A7E;
+    --coral-soft:#3D2523;
+    --gold:#E3A83D;
+    --card-bg:#1E2925;
+    --card-bg-back:#22221C;
+    --line:#334640;
+    --shadow-rgb: 0,0,0;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.4);
+    --shadow-lift: 0 4px 10px rgba(0,0,0,0.35), 0 18px 40px rgba(0,0,0,0.5);
+
+    --review-bg:#3D2523; --review-border:#5A342F; --review-text:#FF9E90; --review-bg-hover:#472B27;
+    --know-bg:#233A20; --know-border:#3A5A32; --know-text:#8FDD7C; --know-bg-hover:#294323;
+    --tag-bg-default:#203330; --tag-text-default:#59E0BB;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--paper-2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-2) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color:var(--ink);
+    font-family:'Source Sans 3', sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:0 16px 60px;
+    overflow-x:hidden;
+    transition: background-color var(--dur-slow) var(--ease-out), color var(--dur-slow) var(--ease-out);
+  }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .fade-up{ animation: fadeUp var(--dur-slow) var(--ease-out) both; }
+  .fu-1{ animation-delay: 0.02s; } .fu-2{ animation-delay: 0.09s; } .fu-3{ animation-delay: 0.16s; }
+  .fu-4{ animation-delay: 0.23s; } .fu-5{ animation-delay: 0.30s; } .fu-6{ animation-delay: 0.36s; }
+
+  header{ width:100%; max-width:720px; padding:28px 4px 10px; }
+  .brand-row{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .brand{ font-family:'IBM Plex Mono', monospace; font-weight:600; letter-spacing:0.02em; font-size:13px; color:var(--teal-dark); text-transform:uppercase; }
+  .brand-right{ display:flex; align-items:center; gap:8px; }
+
+  .theme-toggle{
+    width:30px; height:30px; padding:0; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--card-bg); border:1px solid var(--line); color:var(--ink-soft); cursor:pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+  .theme-toggle:hover{ color:var(--ink); border-color:var(--teal); transform:translateY(-1px); }
+  .theme-toggle svg{ width:15px; height:15px; }
+  .theme-toggle .sun-icon{ display:none; }
+  [data-theme="dark"] .theme-toggle .moon-icon{ display:none; }
+  [data-theme="dark"] .theme-toggle .sun-icon{ display:block; }
+
+  h1{ font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:26px; margin:12px 0 2px; color:var(--ink); letter-spacing:-0.01em; }
+  .subtitle{ font-size:14px; color:var(--ink-soft); margin:0 0 16px; }
+
+  .mode-switch{
+    display:inline-flex; padding:3px; background:var(--paper-2); border:1px solid var(--line);
+    border-radius:10px; margin-bottom:18px; gap:2px;
+  }
+  .mode-switch button{
+    border:none; background:transparent; padding:8px 16px; font-size:13px; font-weight:600;
+    border-radius:7px; color:var(--ink-soft); cursor:pointer; transition:all var(--dur-fast) var(--ease-out);
+  }
+  .mode-switch button.active{ background:var(--card-bg); color:var(--teal-dark); box-shadow:var(--shadow); }
+  .mode-switch button:not(.active):hover{ color:var(--ink); }
+
+  .ecg-wrap{ width:100%; height:46px; overflow:hidden; margin-bottom:6px; position:relative; }
+  .ecg-wrap svg{ width:200%; height:100%; display:block; animation: scroll-ecg 6s linear infinite; }
+  @keyframes scroll-ecg { from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+  .ecg-path{
+    fill:none; stroke:var(--coral); stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray: 620; stroke-dashoffset: 620;
+    animation: draw-ecg 2.2s var(--ease-out) forwards;
+    transition: stroke 0.15s ease;
+  }
+  @keyframes draw-ecg{ to{ stroke-dashoffset:0; } }
+  .ecg-path.blip-good{ animation: blipGood 0.6s ease; }
+  .ecg-path.blip-bad{ animation: blipBad 0.6s ease; }
+  @keyframes blipGood{
+    0%{ stroke-width:2; } 30%{ stroke-width:4; stroke:rgb(var(--good-rgb)); } 100%{ stroke-width:2; }
+  }
+  @keyframes blipBad{
+    0%{ stroke-width:2; } 25%{ stroke-width:3.5; stroke:rgb(var(--bad-rgb)); } 100%{ stroke-width:2; }
+  }
+  .ecg-wrap.shake-bad{ animation: ecgShake 0.4s ease; }
+  @keyframes ecgShake{
+    0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-4px); } 75%{ transform:translateX(4px); }
+  }
+
+  main{ width:100%; max-width:720px; }
+
+  .controls-top{ display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; }
+  select{
+    font-family:'Source Sans 3', sans-serif; font-size:14px; padding:9px 12px; border-radius:8px;
+    border:1px solid var(--line); background:var(--card-bg); color:var(--ink); cursor:pointer;
+    transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  select:hover{ border-color:var(--teal); }
+  select:focus-visible{ outline:2px solid var(--teal); outline-offset:1px; }
+  select:active{ transform:scale(0.98); }
+
+  .stats{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft); display:flex; gap:14px; align-items:center; }
+  .stats b{ color:var(--ink); display:inline-block; transition: transform var(--dur-base) var(--ease-snap), color var(--dur-base) var(--ease-out); }
+  .stats b.bump{ transform:scale(1.35); color:var(--teal); }
+
+  .progress-track{
+    width:100%; height:6px; background:var(--paper-2); border-radius:4px; overflow:hidden;
+    margin-bottom:22px; border:1px solid var(--line); position:relative;
+  }
+  .progress-fill{ height:100%; background:var(--teal); border-radius:4px; transition:width 0.45s var(--ease-out), background-color var(--dur-slow) ease; position:relative; }
+  .progress-fill::after{ content:''; position:absolute; top:0; right:0; bottom:0; width:0; background:rgba(255,255,255,0.55); border-radius:4px; }
+  .progress-fill.pulse::after{ animation: fillPulse 0.55s var(--ease-out); }
+  @keyframes fillPulse{ 0%{ width:0; opacity:1; } 60%{ width:14px; opacity:0.7; } 100%{ width:14px; opacity:0; } }
+
+  /* Topic accent */
+  .topic-strip{ position:absolute; top:0; left:0; right:0; height:4px; border-radius:14px 14px 0 0; transition:background-color var(--dur-base) ease; }
+
+  /* Card stage */
+  .stage{ perspective:1600px; margin-bottom:18px; position:relative; }
+  .card-motion{ transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); will-change: transform, opacity; touch-action: pan-y; }
+  .tilt-wrap{ transition: transform 0.15s var(--ease-out); transform-style:preserve-3d; }
+  .card{
+    position:relative; width:100%; min-height:280px; transform-style:preserve-3d;
+    transition:transform 0.55s var(--ease-snap); cursor:pointer; user-select:none;
+  }
+  .card.flipped{ transform:rotateY(180deg); }
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:14px;
+    background:var(--card-bg); border:1px solid var(--line); box-shadow:var(--shadow);
+    display:flex; flex-direction:column; padding:28px 30px 24px;
+    transition: box-shadow var(--dur-base) var(--ease-out), background-color var(--dur-slow) ease, border-color var(--dur-slow) ease;
+  }
+  .face.back{ transform:rotateY(180deg); background:var(--card-bg-back); }
+  .card:active .face{ box-shadow:var(--shadow-lift); }
+
+  .tag-row{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; margin-top:4px; }
+  .topic-tag{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600; text-transform:uppercase;
+    letter-spacing:0.04em; padding:5px 10px; border-radius:100px; transition: all var(--dur-fast) ease;
+  }
+  .side-label{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.06em; }
+
+  .card-body{ flex:1; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .card-body p{ font-size:19px; line-height:1.55; margin:0; color:var(--ink); animation: textIn 0.3s var(--ease-out) both; }
+  @keyframes textIn{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:translateY(0); } }
+  .face.front .card-body p{ font-weight:600; }
+  .face.back .card-body p{ font-weight:400; color:var(--ink-soft); }
+
+  .tap-hint{ text-align:center; font-size:12px; color:var(--ink-soft); margin-top:10px; }
+
+  .swipe-hint{
+    position:absolute; top:16px; z-index:6; padding:6px 12px; border-radius:100px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600; text-transform:uppercase;
+    letter-spacing:0.04em; opacity:0; pointer-events:none; transition:none;
+  }
+  .swipe-hint.know{ right:16px; background:var(--know-bg); color:var(--know-text); border:1px solid var(--know-border); }
+  .swipe-hint.review{ left:16px; background:var(--review-bg); color:var(--review-text); border:1px solid var(--review-border); }
+
+  /* Deck complete toast */
+  .deck-toast{
+    position:absolute; top:-6px; left:50%; transform:translate(-50%,-100%); z-index:8;
+    background:var(--teal); color:#fff; padding:10px 18px; border-radius:100px; font-size:13px; font-weight:600;
+    display:flex; align-items:center; gap:8px; opacity:0; transition:transform 0.4s var(--ease-snap), opacity 0.4s ease;
+    white-space:nowrap; box-shadow:var(--shadow-lift);
+  }
+  .deck-toast.show{ transform:translate(-50%, 10px); opacity:1; }
+  .deck-toast svg{ width:15px; height:15px; }
+
+  .fs-toggle{
+    position:absolute; top:10px; right:10px; z-index:5; width:32px; height:32px; padding:0; border-radius:8px;
+    background:rgba(251,250,247,0.85); backdrop-filter: blur(2px);
+  }
+  [data-theme="dark"] .fs-toggle{ background:rgba(30,41,37,0.85); }
+  .fs-toggle:hover{ background:var(--card-bg); }
+  .fs-toggle .icon{ width:15px; height:15px; }
+
+  .controls-main{ display:flex; gap:8px; margin-bottom:10px; }
+  button{
+    font-family:'Source Sans 3', sans-serif; font-weight:600; font-size:14px; border-radius:9px;
+    border:1px solid var(--line); background:var(--card-bg); color:var(--ink); padding:12px 10px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    transition:background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-snap), box-shadow var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  button:hover{ background:var(--card-bg-back); transform:translateY(-1px); box-shadow:0 3px 8px rgba(var(--shadow-rgb),0.15); border-color:var(--teal); }
+  button:active{ transform:scale(0.96) translateY(0); box-shadow:none; }
+  button:focus-visible{ outline:2px solid var(--teal); outline-offset:1px; }
+  button.wide{ flex:1; }
+  button:disabled{ opacity:0.45; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+  .icon-spin{ animation: spinOnce 0.5s var(--ease-snap); }
+  @keyframes spinOnce{ from{ transform:rotate(0); } to{ transform:rotate(180deg); } }
+
+  .know-row{ display:flex; gap:8px; margin-bottom:8px; }
+  .btn-review{ flex:1; background:var(--review-bg); border-color:var(--review-border); color:var(--review-text); }
+  .btn-review:hover{ background:var(--review-bg-hover); border-color:var(--coral); }
+  .btn-know{ flex:1; background:var(--know-bg); border-color:var(--know-border); color:var(--know-text); }
+  .btn-know:hover{ background:var(--know-bg-hover); border-color:var(--teal); }
+
+  @keyframes flashKnow{ 0%{ box-shadow:0 0 0 0 rgba(var(--good-rgb),0.5); } 100%{ box-shadow:0 0 0 14px rgba(var(--good-rgb),0); } }
+  @keyframes flashReview{ 0%{ box-shadow:0 0 0 0 rgba(var(--bad-rgb),0.5); } 100%{ box-shadow:0 0 0 14px rgba(var(--bad-rgb),0); } }
+  .btn-know.flash{ animation: flashKnow 0.5s var(--ease-out); }
+  .btn-review.flash{ animation: flashReview 0.5s var(--ease-out); }
+
+  .utility-row{ display:flex; gap:8px; }
+  svg.icon{ width:16px; height:16px; flex-shrink:0; transition: transform var(--dur-fast) var(--ease-out); }
+
+  footer{ margin-top:26px; font-size:12px; color:var(--ink-soft); text-align:center; }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+    .ecg-wrap svg{ animation:none; }
+  }
+  @media (max-width:480px){
+    h1{ font-size:22px; } .card{ min-height:320px; } .card-body p{ font-size:17px; }
+  }
+
+  #appRoot:fullscreen{
+    background:var(--paper);
+    background-image: linear-gradient(var(--paper-2) 1px, transparent 1px), linear-gradient(90deg, var(--paper-2) 1px, transparent 1px);
+    background-size: 28px 28px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:24px; overflow-y:auto;
+  }
+  #appRoot:fullscreen header{ width:100%; max-width:800px; padding:16px 4px 0; }
+  #appRoot:fullscreen header .brand-row,
+  #appRoot:fullscreen header h1,
+  #appRoot:fullscreen header .subtitle,
+  #appRoot:fullscreen header .mode-switch{ display:none; }
+  #appRoot:fullscreen header .ecg-wrap{ display:block; margin-bottom:8px; }
+  #appRoot:fullscreen main{ max-width:800px; }
+  #appRoot:fullscreen .utility-row{ display:none; }
+  #appRoot:fullscreen .card{ min-height:min(60vh, 460px); }
+  #appRoot:fullscreen .card-body p{ font-size:23px; line-height:1.6; }
+  #appRoot:fullscreen .face{ padding:40px 48px; }
+  #appRoot:fullscreen .fs-toggle{ width:38px; height:38px; top:14px; right:14px; }
+  #appRoot:fullscreen .fs-toggle .icon{ width:17px; height:17px; }
+  #appRoot:fullscreen .quiz-choices{ font-size:16px; }
+
+  /* ===== QUIZ MODE ===== */
+  .quiz-card{
+    position:relative; background:var(--card-bg); border:1px solid var(--line); border-radius:14px;
+    box-shadow:var(--shadow); padding:28px 30px; margin-bottom:16px; overflow:hidden;
+    transition: background-color var(--dur-slow) ease, border-color var(--dur-slow) ease;
+  }
+  .quiz-meta-row{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .quiz-progress-text{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; }
+  .quiz-question{ font-size:17px; line-height:1.55; font-weight:600; color:var(--ink); margin:0 0 20px; }
+
+  .quiz-choices{ display:flex; flex-direction:column; gap:9px; }
+  .choice-btn{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:12px 14px;
+    border-radius:10px; border:1px solid var(--line); background:var(--card-bg-back); color:var(--ink);
+    font-size:14px; font-weight:400; cursor:pointer; transition:all var(--dur-fast) var(--ease-out);
+  }
+  .choice-btn:hover:not(:disabled){ border-color:var(--teal); transform:translateX(2px); }
+  .choice-letter{
+    flex-shrink:0; width:24px; height:24px; border-radius:50%; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono', monospace;
+    font-size:12px; font-weight:600; color:var(--ink-soft); transition:all var(--dur-fast) ease;
+  }
+  .choice-btn.correct{ background:var(--know-bg); border-color:var(--know-border); color:var(--know-text); }
+  .choice-btn.correct .choice-letter{ background:var(--know-text); border-color:var(--know-text); color:var(--know-bg); }
+  .choice-btn.incorrect{ background:var(--review-bg); border-color:var(--review-border); color:var(--review-text); }
+  .choice-btn.incorrect .choice-letter{ background:var(--review-text); border-color:var(--review-text); color:var(--review-bg); }
+  .choice-btn.dim{ opacity:0.5; }
+  .choice-btn:disabled{ cursor:default; }
+  .choice-btn:disabled:hover{ transform:none; }
+  .choice-icon{ margin-left:auto; width:16px; height:16px; flex-shrink:0; }
+
+  .rationale-wrap{ display:grid; grid-template-rows:0fr; transition:grid-template-rows 0.4s var(--ease-out); margin-top:4px; }
+  .rationale-wrap.open{ grid-template-rows:1fr; }
+  .rationale-inner{ overflow:hidden; }
+  .rationale-box{
+    margin-top:14px; padding:14px 16px; background:var(--paper-2); border-radius:10px;
+    border-left:3px solid var(--teal); font-size:13px; line-height:1.6; color:var(--ink-soft);
+  }
+  .rationale-box b{ color:var(--ink); }
+  .rationale-header{
+    display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono', monospace; font-size:11px;
+    font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-soft); margin-bottom:8px;
+  }
+  .rationale-chevron{ width:12px; height:12px; transition:transform 0.35s var(--ease-out); }
+  .rationale-wrap.open .rationale-chevron{ transform:rotate(180deg); }
+  .wrong-explain-box{
+    margin-top:10px; padding-top:10px; border-top:1px dashed var(--line);
+    font-size:13px; line-height:1.6; color:var(--review-text);
+  }
+  .wrong-explain-box b{ color:var(--review-text); }
+
+  .streak-badge{
+    display:inline-flex; align-items:center; gap:4px; font-family:'IBM Plex Mono', monospace;
+    font-size:12px; font-weight:600; color:var(--gold); opacity:0; transform:scale(0.8);
+    transition:opacity 0.3s var(--ease-out), transform 0.3s var(--ease-snap);
+  }
+  .streak-badge.show{ opacity:1; transform:scale(1); }
+  .streak-badge svg{ width:14px; height:14px; }
+  .streak-badge.tier2{ font-size:13px; }
+  .streak-badge.tier3{ font-size:14px; }
+  .streak-badge.tier3 svg{ width:16px; height:16px; }
+
+  .topic-icon{ width:13px; height:13px; flex-shrink:0; vertical-align:-2px; margin-right:4px; display:inline-block; }
+
+  .quiz-ring-wrap{ position:relative; width:34px; height:34px; flex-shrink:0; }
+  .quiz-ring-wrap svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .quiz-ring-track{ fill:none; stroke:var(--paper-2); stroke-width:3; }
+  .quiz-ring-fill{ fill:none; stroke:var(--teal); stroke-width:3; stroke-linecap:round; transition:stroke-dashoffset 0.4s var(--ease-out); }
+
+  .view-fade{ transition:opacity 0.22s ease; }
+
+  .quiz-nav-row{ display:flex; gap:8px; }
+  .quiz-utility-row{ display:flex; gap:8px; margin-top:8px; }
+
+  .timer-toggle{
+    display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft);
+  }
+  .timer-switch{
+    width:32px; height:18px; border-radius:100px; background:var(--paper-2); border:1px solid var(--line);
+    position:relative; cursor:pointer; padding:0; flex-shrink:0;
+  }
+  .timer-switch::after{
+    content:''; position:absolute; top:1px; left:1px; width:14px; height:14px; border-radius:50%;
+    background:var(--ink-soft); transition:transform var(--dur-fast) var(--ease-snap), background var(--dur-fast) ease;
+  }
+  .timer-switch.on{ background:var(--know-bg); border-color:var(--know-border); }
+  .timer-switch.on::after{ transform:translateX(14px); background:var(--know-text); }
+  .timer-display{ font-weight:600; color:var(--ink); min-width:38px; }
+  .timer-digit{ display:inline-block; transition:transform 0.18s var(--ease-snap); }
+  .timer-digit.tick{ animation:digitTick 0.3s var(--ease-snap); }
+  @keyframes digitTick{
+    0%{ transform:translateY(0); opacity:1; }
+    40%{ transform:translateY(-3px); opacity:0.5; }
+    100%{ transform:translateY(0); opacity:1; }
+  }
+
+  /* Quiz summary screen */
+  .summary-panel{
+    background:var(--card-bg); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow);
+    padding:32px 28px; text-align:center; animation: summaryIn 0.5s var(--ease-out) both;
+  }
+  @keyframes summaryIn{ from{ opacity:0; transform:scale(0.96) translateY(8px); } to{ opacity:1; transform:scale(1) translateY(0); } }
+  .summary-score{ font-family:'IBM Plex Mono', monospace; font-size:52px; font-weight:600; margin:6px 0 2px; }
+  .summary-score.pass{ color:var(--know-text); }
+  .summary-score.fail{ color:var(--gold); }
+  .summary-sub{ font-size:13px; color:var(--ink-soft); margin-bottom:6px; }
+  .summary-pass-label{
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600;
+    text-transform:uppercase; letter-spacing:0.05em; padding:4px 12px; border-radius:100px; margin-bottom:22px;
+  }
+  .summary-pass-label.pass{ background:var(--know-bg); color:var(--know-text); }
+  .summary-pass-label.fail{ background:#F5E6C8; color:#8C5A0A; }
+  [data-theme="dark"] .summary-pass-label.fail{ background:#3D2F12; color:#E3A83D; }
+
+  .topic-breakdown{ text-align:left; margin:0 0 24px; display:flex; flex-direction:column; gap:10px; }
+  .topic-bar-row{ display:flex; align-items:center; gap:10px; }
+  .topic-bar-label{ font-size:12px; color:var(--ink-soft); width:150px; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .topic-bar-track{ flex:1; height:8px; background:var(--paper-2); border-radius:4px; overflow:hidden; }
+  .topic-bar-fill{ height:100%; border-radius:4px; width:0; transition:width 0.6s var(--ease-out); }
+  .topic-bar-pct{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); width:34px; text-align:right; flex-shrink:0; }
+
+  .summary-actions{ display:flex; gap:8px; }
+
+  /* Confetti canvas */
+  #confettiCanvas{ position:fixed; inset:0; pointer-events:none; z-index:999; width:100%; height:100%; }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<div id="appRoot">
+
+<header class="fade-up fu-1">
+  <div class="brand-row">
+    <span class="brand">PNLE &middot; Med-Surg Deck</span>
+    <div class="brand-right">
+      <span class="brand" id="dateTag"></span>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+  <h1>Flashcard & Quiz Review</h1>
+  <p class="subtitle">10 conditions &middot; flip to recall, or quiz yourself PNLE-style</p>
+
+  <div class="mode-switch" role="tablist">
+    <button id="modeFlashBtn" class="active" role="tab" aria-selected="true">Flashcards</button>
+    <button id="modeQuizBtn" role="tab" aria-selected="false">Quiz</button>
+  </div>
+
+  <div class="ecg-wrap" id="ecgWrap" aria-hidden="true">
+    <svg viewBox="0 0 600 46" preserveAspectRatio="none">
+      <path class="ecg-path" id="ecgPath" d="M0,23 L40,23 L52,23 L58,6 L66,40 L74,14 L82,23 L110,23 L122,23 L128,6 L136,40 L144,14 L152,23 L180,23
+        L192,23 L198,6 L206,40 L214,14 L222,23 L250,23
+        L300,23 L340,23 L352,23 L358,6 L366,40 L374,14 L382,23 L410,23 L422,23 L428,6 L436,40 L444,14 L452,23 L480,23
+        L492,23 L498,6 L506,40 L514,14 L522,23 L550,23"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ FLASHCARDS VIEW ============ -->
+  <div id="flashcardsView">
+    <div class="controls-top fade-up fu-2">
+      <select id="deckSelect" aria-label="Choose deck">
+        <option value="quick">Quick recall — 50 cards</option>
+        <option value="full">Full detail — 100 cards</option>
+      </select>
+      <select id="topicFilter" aria-label="Filter by topic"></select>
+      <div class="stats">
+        <span>Mastered <b id="knownCount">0</b>/<span id="deckTotal">50</span></span>
+        <span>Review <b id="reviewCount">0</b></span>
+      </div>
+    </div>
+
+    <div class="progress-track fade-up fu-3"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="stage fade-up fu-4">
+      <div class="deck-toast" id="deckToast">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+        <span>Nice — full pass complete</span>
+      </div>
+      <div class="swipe-hint review" id="hintReview">Still learning</div>
+      <div class="swipe-hint know" id="hintKnow">Got it</div>
+      <div class="card-motion" id="cardMotion">
+        <div class="tilt-wrap" id="tiltWrap">
+          <div class="card" id="card" tabindex="0" role="button" aria-label="Flashcard, tap or press enter to flip">
+            <div class="face front">
+              <div class="topic-strip" id="stripFront"></div>
+              <div class="tag-row">
+                <span class="topic-tag" id="tagFront">Topic</span>
+                <span class="side-label">Question</span>
+              </div>
+              <div class="card-body"><p id="textFront">Loading…</p></div>
+            </div>
+            <div class="face back">
+              <div class="topic-strip" id="stripBack"></div>
+              <div class="tag-row">
+                <span class="topic-tag" id="tagBack">Topic</span>
+                <span class="side-label">Answer</span>
+              </div>
+              <div class="card-body"><p id="textBack">Loading…</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button id="fullscreenBtn" class="fs-toggle" aria-label="Toggle full screen">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path id="fsIconPath" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+        </svg>
+      </button>
+    </div>
+    <p class="tap-hint fade-up fu-4" id="cardCounter">Card 1 of 50</p>
+
+    <div class="know-row fade-up fu-5">
+      <button class="btn-review" id="reviewBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Still learning
+      </button>
+      <button class="btn-know" id="knowBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        Got it
+      </button>
+    </div>
+
+    <div class="controls-main fade-up fu-5">
+      <button class="wide" id="prevBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        Prev
+      </button>
+      <button class="wide" id="flipBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2.1l4 4-4 4M3 12.7V7a4 4 0 014-4h14M7 21.9l-4-4 4-4M21 11.3V17a4 4 0 01-4 4H3"/></svg>
+        Flip
+      </button>
+      <button class="wide" id="nextBtn">
+        Next
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="utility-row fade-up fu-6">
+      <button class="wide" id="shuffleBtn">
+        <svg class="icon" id="shuffleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M4 4l5 5"/></svg>
+        Shuffle
+      </button>
+      <button class="wide" id="reviewModeBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Review weak cards
+      </button>
+      <button class="wide" id="resetBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Reset progress
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ QUIZ VIEW ============ -->
+  <div id="quizView" style="display:none;">
+
+    <div class="controls-top fade-up fu-2">
+      <select id="quizTopicFilter" aria-label="Filter quiz by topic"></select>
+      <div class="stats">
+        <span class="streak-badge" id="streakBadge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 3-2 4-2 7a4 4 0 008 0c0-1-.5-2-1-2 1 4-1 5-2 5a3 3 0 01-3-3c0-2 1.5-3 1.5-5.5C13 2 12 2 12 2zM8 14a4 4 0 108 0c0 3-2 4-4 8-2-4-4-5-4-8z"/></svg>
+          <span id="streakCount">0</span>
+        </span>
+        <span class="quiz-ring-wrap" id="quizRingWrap" title="Question progress">
+          <svg viewBox="0 0 36 36">
+            <circle class="quiz-ring-track" cx="18" cy="18" r="15"/>
+            <circle class="quiz-ring-fill" id="quizRingFill" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="94.2"/>
+          </svg>
+        </span>
+        <span>Score <b id="quizScoreNum">0</b>/<span id="quizScoreTotal">0</span></span>
+        <span class="timer-toggle">
+          <button class="timer-switch" id="timerSwitch" aria-label="Toggle session timer"></button>
+          <span class="timer-display" id="timerDisplay"><span class="timer-digit" id="tMin">00</span>:<span class="timer-digit" id="tSec">00</span></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="progress-track fade-up fu-3"><div class="progress-fill" id="quizProgressFill"></div></div>
+
+    <div id="quizQuestionArea">
+      <div class="quiz-card fade-up fu-4" id="quizCard">
+        <div class="quiz-meta-row">
+          <span class="topic-tag" id="quizTopicTag">Topic</span>
+          <span class="quiz-progress-text" id="quizProgressText">Question 1 of 50</span>
+        </div>
+        <p class="quiz-question" id="quizQuestionText">Loading…</p>
+        <div class="quiz-choices" id="quizChoices"></div>
+        <div class="rationale-wrap" id="rationaleWrap">
+          <div class="rationale-inner">
+            <div class="rationale-header">
+              <svg class="rationale-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+              Explanation
+            </div>
+            <div class="rationale-box" id="rationaleBox"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-nav-row fade-up fu-5">
+        <button class="wide" id="quizNextBtn" disabled>
+          Answer to continue
+        </button>
+      </div>
+
+      <div class="quiz-utility-row fade-up fu-6">
+        <button class="wide" id="quizRestartBtn">
+          <svg class="icon" id="quizRestartIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Restart set (reshuffled)
+        </button>
+      </div>
+    </div>
+
+    <div id="quizSummaryArea" style="display:none;">
+      <div class="summary-panel fade-up fu-4">
+        <div class="summary-sub">You scored</div>
+        <div class="summary-score" id="summaryScorePct">0%</div>
+        <div class="summary-sub" id="summaryScoreFraction">0 of 0 correct</div>
+        <div class="summary-pass-label" id="summaryPassLabel">Needs review</div>
+        <div class="topic-breakdown" id="topicBreakdown"></div>
+        <div class="summary-actions" style="margin-bottom:8px;">
+          <button class="wide" id="retryMissedBtn" style="display:none;">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            Retry <span class="retry-missed-count">0</span> missed question(s)
+          </button>
+        </div>
+        <div class="summary-actions">
+          <button class="wide" id="retakeBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Retake set
+          </button>
+          <button class="wide" id="backToFlashBtn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2.1l4 4-4 4M3 12.7V7a4 4 0 014-4h14M7 21.9l-4-4 4-4M21 11.3V17a4 4 0 01-4 4H3"/></svg>
+            Back to flashcards
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="fade-up fu-6">
+    Progress saves automatically in this browser. Built for personal PNLE review.
+  </footer>
+</main>
+
+</div>
+<script>
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const QUICK_DATA = [{"t":"IHD/MI","f":"Gold-standard biomarker for MI, and when it rises/peaks?","b":"Troponin I/T — rises 3–12h, peaks at 24h, stays elevated 7–10 days. Most specific marker of myocardial injury."},{"t":"IHD/MI","f":"MONA-B stands for?","b":"Morphine, Oxygen, Nitrates, Aspirin, Beta-blockers — core initial management for MI."},{"t":"IHD/MI","f":"Door-to-balloon goal for PCI?","b":"Under 90 minutes from arrival to angioplasty."},{"t":"IHD/MI","f":"Post-PCI femoral access nursing priority?","b":"Keep limb straight, monitor site for bleeding/hematoma."},{"t":"IHD/MI","f":"Why never stop beta-blockers abruptly post-MI?","b":"Risk of rebound tachycardia, hypertension, and myocardial ischemia."},{"t":"Stroke/CVA","f":"First test done in suspected stroke, before any thrombolytic?","b":"Non-contrast CT scan — differentiates ischemic vs hemorrhagic (critical before tPA)."},{"t":"Stroke/CVA","f":"tPA time window from symptom onset?","b":"3–4.5 hours."},{"t":"Stroke/CVA","f":"FAST stands for?","b":"Facial drooping, Arm weakness, Speech difficulty, Time to call emergency."},{"t":"Stroke/CVA","f":"Cushing's triad signals?","b":"Increased ICP — bradycardia, widened pulse pressure, irregular respirations."},{"t":"Stroke/CVA","f":"Priority before oral intake post-stroke?","b":"Swallow study — remain NPO until cleared, due to aspiration risk."},{"t":"Pneumonia","f":"Gold-standard test for pneumonia diagnosis?","b":"Chest X-ray — shows infiltrates/consolidation."},{"t":"Pneumonia","f":"Most common cause of community-acquired pneumonia?","b":"Streptococcus pneumoniae."},{"t":"Pneumonia","f":"Best position for a pneumonia patient?","b":"High Fowler's/semi-Fowler's — maximizes lung expansion."},{"t":"Pneumonia","f":"Why encourage hydration in pneumonia?","b":"Thins respiratory secretions, making them easier to expectorate."},{"t":"Pneumonia","f":"Procedure for suspected pleural effusion/empyema?","b":"Thoracentesis."},{"t":"COPD","f":"Gold-standard test for COPD?","b":"Spirometry (PFT) — FEV1/FVC ratio under 70%, poor bronchodilator reversibility."},{"t":"COPD","f":"Safe O2 flow rate for COPD clients?","b":"Low-flow, 1–2 L/min — avoids suppressing the hypoxic drive."},{"t":"COPD","f":"#1 priority teaching for COPD?","b":"Smoking cessation."},{"t":"COPD","f":"Purpose of pursed-lip breathing?","b":"Prevents airway collapse and promotes CO2 elimination."},{"t":"COPD","f":"Classic physical finding in long-standing emphysema?","b":"Barrel chest, from chronic air trapping/hyperinflation."},{"t":"TB","f":"Type of isolation precaution for active TB?","b":"Airborne precautions — negative pressure room, N95 respirator."},{"t":"TB","f":"Supplement given with isoniazid (INH), and why?","b":"Vitamin B6 (pyridoxine) — prevents peripheral neuropathy."},{"t":"TB","f":"Gold-standard confirmatory test for active TB?","b":"Sputum culture (takes weeks); AFB smear used for faster initial screening."},{"t":"TB","f":"Rifampicin's harmless but important side effect?","b":"Orange/red discoloration of body fluids (urine, sweat, tears)."},{"t":"TB","f":"Why must the FULL TB treatment course be completed?","b":"Incomplete treatment is the leading cause of drug-resistant TB."},{"t":"Cancer","f":"Definitive/gold-standard test for cancer diagnosis?","b":"Biopsy with histopathologic examination."},{"t":"Cancer","f":"TNM staging letters stand for?","b":"Tumor size, Node involvement, Metastasis."},{"t":"Cancer","f":"Priority action for fever in a neutropenic chemo patient?","b":"Notify physician immediately — considered an oncologic emergency."},{"t":"Cancer","f":"CAUTION mnemonic — what does the 'A' stand for?","b":"A sore that does not heal."},{"t":"Cancer","f":"Nursing priority with ANC (absolute neutrophil count) very low?","b":"Implement neutropenic precautions (avoid crowds/raw foods, strict hand hygiene)."},{"t":"Diabetes","f":"Test reflecting average glucose control over 2–3 months?","b":"HbA1c — the gold standard for long-term monitoring."},{"t":"Diabetes","f":"First action for a conscious hypoglycemic client (BGL 58)?","b":"Give 15g of fast-acting carbohydrate (e.g., juice), recheck in 15 minutes."},{"t":"Diabetes","f":"Deep, rapid breathing seen in DKA is called?","b":"Kussmaul breathing — compensates for metabolic acidosis."},{"t":"Diabetes","f":"Priority foot care teaching for diabetics?","b":"Inspect feet daily, never walk barefoot (reduced sensation from neuropathy)."},{"t":"Diabetes","f":"Primary cause of Type 1 diabetes?","b":"Autoimmune destruction of pancreatic beta cells — absolute insulin deficiency."},{"t":"CKD/Dialysis","f":"Best overall indicator of kidney function?","b":"GFR (Glomerular Filtration Rate) — used to stage CKD."},{"t":"CKD/Dialysis","f":"Assessment confirming AV fistula patency?","b":"Presence of bruit (auscultation) and thrill (palpation)."},{"t":"CKD/Dialysis","f":"#1 cause of chronic kidney disease?","b":"Diabetes mellitus, followed by hypertension."},{"t":"CKD/Dialysis","f":"Hallmark sign of peritonitis in peritoneal dialysis?","b":"Cloudy dialysate effluent."},{"t":"CKD/Dialysis","f":"Food to limit in CKD due to hyperkalemia risk?","b":"Bananas (also oranges, dairy — high potassium foods)."},{"t":"Sepsis","f":"What must be drawn BEFORE giving antibiotics in sepsis?","b":"Blood cultures — to accurately identify the causative organism."},{"t":"Sepsis","f":"Hour-1 Bundle antibiotic timing?","b":"Broad-spectrum antibiotics within 1 hour of sepsis recognition."},{"t":"Sepsis","f":"Lab value indicating tissue hypoperfusion, guides resuscitation?","b":"Serum lactate."},{"t":"Sepsis","f":"Skin presentation in early (\"warm\") septic shock?","b":"Warm, flushed skin with tachycardia (vasodilation)."},{"t":"Sepsis","f":"First-line vasopressor in septic shock?","b":"Norepinephrine."},{"t":"Hypertension","f":"How fast can BP be lowered in hypertensive crisis?","b":"No more than 25% in the first hour — avoids cerebral ischemia from rapid drops."},{"t":"Hypertension","f":"Why is hypertension called the \"silent killer\"?","b":"Often asymptomatic until complications (target organ damage) arise."},{"t":"Hypertension","f":"First-line medication class for uncomplicated hypertension?","b":"Thiazide diuretics (along with ACE inhibitors/ARBs, calcium channel blockers)."},{"t":"Hypertension","f":"Common side effect requiring \"rise slowly\" teaching?","b":"Orthostatic hypotension."},{"t":"Hypertension","f":"Three key target organs damaged by chronic hypertension?","b":"Heart (LVH/heart failure), brain (stroke), kidneys (nephrosclerosis/CKD)."}];
+
+const FULL_DATA = [{"t":"ISCHEMIC HEART DISEASE","f":"Definition","b":"Reduced blood flow to the myocardium due to narrowing/blockage of coronary arteries, most commonly from atherosclerosis. MI = death of myocardial tissue from prolonged ischemia."},{"t":"ISCHEMIC HEART DISEASE","f":"Risk Factors","b":"Non-modifiable: age, male sex, family history, race. Modifiable: smoking, hypertension, diabetes, dyslipidemia, obesity, sedentary lifestyle, stress."},{"t":"ISCHEMIC HEART DISEASE","f":"Possible Causes","b":"Atherosclerotic plaque rupture leading to thrombus formation and coronary occlusion; coronary artery spasm; embolism."},{"t":"ISCHEMIC HEART DISEASE","f":"Hallmark Signs & Symptoms","b":"Substernal chest pain radiating to left arm/jaw, unrelieved by rest (unlike angina), diaphoresis, dyspnea, nausea, feeling of impending doom. Women, diabetics, and the elderly may present atypically (fatigue, epigastric pain, no chest pain — \u201csilent MI\u201d)."},{"t":"ISCHEMIC HEART DISEASE","f":"Screening / Confirmatory Test","b":"ECG — ST elevation (STEMI) or ST depression/T-wave inversion (NSTEMI); Q waves indicate old infarct. Cardiac biomarkers — Troponin I/T (most specific, rises 3–12h, peaks 24h, elevated 7–10 days); CK-MB. A 12-lead ECG within 10 minutes of ER arrival is the gold-standard priority action."},{"t":"ISCHEMIC HEART DISEASE","f":"Medical Management","b":"MONA-B — Morphine, Oxygen, Nitrates, Aspirin, Beta-blockers. Add anticoagulants (heparin), antiplatelets (clopidogrel), statins, ACE inhibitors. Thrombolytics (streptokinase, tPA) if within window and PCI unavailable."},{"t":"ISCHEMIC HEART DISEASE","f":"Surgical Procedure","b":"PCI (Percutaneous Coronary Intervention) with stent placement — door-to-balloon goal under 90 minutes; CABG (Coronary Artery Bypass Graft) for multivessel/left main disease."},{"t":"ISCHEMIC HEART DISEASE","f":"Nursing Management","b":"Continuous cardiac monitoring, bed rest with gradual activity progression, pain assessment (PQRST), administer O2 to keep SpO2 above 94%, monitor for arrhythmias/complications (cardiogenic shock, heart failure). Post-PCI: monitor access site for bleeding/hematoma, keep limb straight."},{"t":"ISCHEMIC HEART DISEASE","f":"Priority Nursing Diagnosis / Health Teaching","b":"Acute pain related to myocardial ischemia; Decreased cardiac output; Activity intolerance. Teaching: smoking cessation, low-fat/low-sodium diet, medication compliance (never abruptly stop beta-blockers), recognize recurring chest pain and seek help immediately, cardiac rehab."},{"t":"ISCHEMIC HEART DISEASE","f":"Pathophysiology","b":"Atherosclerosis narrows the coronary lumen. Plaque rupture triggers platelet aggregation and thrombus formation, causing partial or complete occlusion. Myocardial oxygen demand exceeds supply, producing ischemia. If prolonged (over 20 minutes), this causes irreversible cell death (infarction), necrosis, and scar tissue formation — leading to decreased contractility and decreased cardiac output."},{"t":"CEREBROVASCULAR DISEASE","f":"Definition","b":"Sudden interruption of blood flow to the brain causing neurologic deficit. Ischemic stroke (87%, clot-related) versus Hemorrhagic stroke (13%, bleeding-related)."},{"t":"CEREBROVASCULAR DISEASE","f":"Risk Factors","b":"Hypertension (the #1 risk factor), atrial fibrillation, smoking, diabetes, dyslipidemia, prior TIA/stroke, obesity, oral contraceptives."},{"t":"CEREBROVASCULAR DISEASE","f":"Possible Causes","b":"Ischemic: thrombosis, embolism (often cardiac, from atrial fibrillation). Hemorrhagic: hypertension-related vessel rupture, aneurysm, AVM rupture, anticoagulant use."},{"t":"CEREBROVASCULAR DISEASE","f":"Hallmark Signs & Symptoms","b":"FAST — Facial drooping, Arm weakness, Speech difficulty, Time to call emergency. Also: sudden unilateral weakness/numbness, aphasia, vision changes, severe headache (\u201cworst headache of life\u201d suggests hemorrhagic), altered level of consciousness, ataxia."},{"t":"CEREBROVASCULAR DISEASE","f":"Screening / Confirmatory Test","b":"Non-contrast CT scan — the FIRST test, done immediately to differentiate ischemic from hemorrhagic stroke (critical before giving tPA). MRI (more sensitive for early ischemic changes). Carotid duplex, cerebral angiography."},{"t":"CEREBROVASCULAR DISEASE","f":"Medical Management","b":"Ischemic: tPA within 3–4.5 hours of onset (must rule out hemorrhage via CT first), aspirin/anticoagulants after hemorrhage is excluded, blood pressure control (permissive hypertension in the acute ischemic phase). Hemorrhagic: strict BP control, reverse anticoagulation, manage increased ICP (mannitol, elevate head of bed 30 degrees)."},{"t":"CEREBROVASCULAR DISEASE","f":"Surgical Procedure","b":"Mechanical thrombectomy (ischemic, within 24 hours in select cases), craniotomy for clot evacuation, clipping/coiling of aneurysm (hemorrhagic), carotid endarterectomy (prevention)."},{"t":"CEREBROVASCULAR DISEASE","f":"Nursing Management","b":"Frequent neuro checks (GCS, pupils, motor strength), NPO until swallow study is done (aspiration risk), position with head of bed elevated 30 degrees, DVT prophylaxis, seizure precautions, monitor for signs of increased ICP (Cushing\u2019s triad: bradycardia, widened pulse pressure, irregular respirations)."},{"t":"CEREBROVASCULAR DISEASE","f":"Priority Nursing Diagnosis / Health Teaching","b":"Impaired physical mobility; Risk for aspiration; Impaired verbal communication; Unilateral neglect. Teaching: BP monitoring/compliance, recognize FAST signs, fall prevention, speech/PT/OT referral, medication adherence (anticoagulants)."},{"t":"CEREBROVASCULAR DISEASE","f":"Pathophysiology","b":"Ischemic: vessel occlusion deprives the area distal to the blockage of oxygen and glucose, forcing anaerobic metabolism, cell swelling, and infarction. An \u201cischemic penumbra\u201d (salvageable tissue) surrounds the core dead tissue. Hemorrhagic: vessel rupture causes blood to extravasate into brain tissue/ventricles, producing mass effect, increased ICP, and compression of surrounding tissue, resulting in neuronal death."},{"t":"PNEUMONIA","f":"Definition","b":"Inflammation/infection of lung parenchyma (alveoli) caused by bacteria, virus, fungi, or aspiration, leading to consolidation."},{"t":"PNEUMONIA","f":"Risk Factors","b":"Elderly, infants, immunocompromised, smoking, COPD, aspiration risk (dysphagia, altered LOC), immobility, mechanical ventilation (VAP), hospitalization."},{"t":"PNEUMONIA","f":"Possible Causes","b":"Community-acquired: Streptococcus pneumoniae (most common). Hospital-acquired: Pseudomonas, Staph aureus, Klebsiella. Aspiration pneumonia: gastric contents/oral flora. Also viral, fungal, and atypical (Mycoplasma) causes."},{"t":"PNEUMONIA","f":"Hallmark Signs & Symptoms","b":"Productive cough (rusty/purulent sputum), fever/chills, pleuritic chest pain, dyspnea, tachypnea, crackles/rhonchi on auscultation, decreased breath sounds over consolidated area, dullness on percussion."},{"t":"PNEUMONIA","f":"Screening / Confirmatory Test","b":"Chest X-ray — gold standard, shows infiltrates/consolidation. Sputum culture and Gram stain to identify the organism. CBC (leukocytosis), blood cultures if severe. Pulse oximetry/ABG for hypoxemia."},{"t":"PNEUMONIA","f":"Medical Management","b":"Empiric antibiotics based on CAP versus HAP guidelines, antipyretics, bronchodilators, oxygen therapy to maintain SpO2 above 92%, IV fluids, chest physiotherapy."},{"t":"PNEUMONIA","f":"Surgical Procedure","b":"Not primary treatment. Thoracentesis if pleural effusion/empyema develops; chest tube insertion for empyema drainage."},{"t":"PNEUMONIA","f":"Nursing Management","b":"Semi-Fowler\u2019s/high Fowler\u2019s positioning, encourage coughing and deep breathing, incentive spirometry, adequate hydration (thins secretions), monitor O2 saturation, administer antibiotics on schedule, suctioning if unable to clear secretions, isolate per precautions if indicated."},{"t":"PNEUMONIA","f":"Priority Nursing Diagnosis / Health Teaching","b":"Ineffective airway clearance; Impaired gas exchange; Risk for infection spread; Activity intolerance. Teaching: complete the full antibiotic course, pneumococcal and influenza vaccination (especially elderly/COPD), smoking cessation, hand hygiene, recognize signs of worsening (increasing dyspnea, fever)."},{"t":"PNEUMONIA","f":"Pathophysiology","b":"A pathogen enters the lower airway, triggering an inflammatory response. Alveoli fill with fluid, exudate, and white blood cells (consolidation), impairing gas exchange (V/Q mismatch) and causing hypoxemia with compensatory tachypnea. If untreated, this can progress to sepsis or respiratory failure."},{"t":"CHRONIC OBSTRUCTIVE PULMONARY DISEASE","f":"Definition","b":"Progressive, irreversible airflow limitation encompassing chronic bronchitis (productive cough for more than 3 months, two consecutive years) and emphysema (alveolar wall destruction, air trapping)."},{"t":"CHRONIC OBSTRUCTIVE PULMONARY DISEASE","f":"Risk Factors","b":"Cigarette smoking (the #1 cause, roughly 85–90% of cases), occupational dust/chemical exposure, air pollution, alpha-1 antitrypsin deficiency (genetic), aging."},{"t":"CHRONIC OBSTRUCTIVE PULMONARY DISEASE","f":"Possible Causes","b":"Chronic exposure to irritants leads to chronic inflammation and airway remodeling and/or alveolar destruction."},{"t":"CHRONIC OBSTRUCTIVE PULMONARY DISEASE","f":"Hallmark Signs & Symptoms","b":"Chronic productive cough, dyspnea (progressive, exertional to eventually at rest), wheezing, barrel chest, use of accessory muscles, pursed-lip breathing, prolonged expiratory phase, clubbing of fingers (late). \u201cPink puffer\u201d describes emphysema (thin) versus \u201cblue bloater\u201d for chronic bronchitis (cyanotic/edematous)."},{"t":"CHRONIC OBSTRUCTIVE PULMONARY DISEASE","f":"Screening / Confirmatory Test","b":"Spirometry/PFT — gold standard: FEV1/FVC ratio under 70% confirms diagnosis (poor reversibility with bronchodilator distinguishes COPD from asthma). ABG shows chronic respiratory acidosis, hypoxemia, hypercapnia. Chest X-ray shows hyperinflation, flattened diaphragm."},{"t":"CHRONIC OBSTRUCTIVE PULMONARY DISEASE","f":"Medical Management","b":"Bronchodilators (beta-2 agonists, anticholinergics), inhaled corticosteroids, oxygen therapy at LOW FLOW (1–2 L/min — avoid high flow, which risks suppressing the hypoxic drive), pulmonary rehab, vaccines, smoking cessation."},{"t":"CHRONIC OBSTRUCTIVE PULMONARY DISEASE","f":"Surgical Procedure","b":"Lung volume reduction surgery, bullectomy, lung transplant (end-stage)."},{"t":"CHRONIC OBSTRUCTIVE PULMONARY DISEASE","f":"Nursing Management","b":"Administer O2 cautiously at low flow, position high Fowler\u2019s/tripod, teach pursed-lip breathing technique, pace activities, monitor for signs of respiratory failure/cor pulmonale, chest physiotherapy, adequate nutrition (small frequent meals, since dyspnea affects eating)."},{"t":"CHRONIC OBSTRUCTIVE PULMONARY DISEASE","f":"Priority Nursing Diagnosis / Health Teaching","b":"Impaired gas exchange; Ineffective breathing pattern; Activity intolerance; Imbalanced nutrition. Teaching: smoking cessation is the #1 priority, avoid high-flow O2 use, energy conservation techniques, breathing exercises (pursed-lip, diaphragmatic), avoid respiratory irritants/infections, vaccination."},{"t":"CHRONIC OBSTRUCTIVE PULMONARY DISEASE","f":"Pathophysiology","b":"Chronic irritant exposure causes inflammation, leading to mucus hypersecretion and ciliary dysfunction (bronchitis) and/or destruction of alveolar walls with loss of elastic recoil (emphysema). This causes air trapping and hyperinflation, producing V/Q mismatch, hypoxemia, and hypercapnia. Chronic CO2 retention resets the respiratory drive to rely on hypoxia (not CO2) as the stimulus to breathe. Cor pulmonale (right-sided heart failure) develops in advanced disease."},{"t":"TUBERCULOSIS","f":"Definition","b":"Chronic granulomatous infectious disease caused by Mycobacterium tuberculosis, primarily affecting the lungs, spread via airborne droplet nuclei."},{"t":"TUBERCULOSIS","f":"Risk Factors","b":"Close contact with an active TB case, immunocompromised status (HIV, malnutrition), overcrowded/poorly ventilated living conditions, healthcare workers, homelessness, incarceration, diabetes, elderly."},{"t":"TUBERCULOSIS","f":"Possible Causes","b":"Inhalation of Mycobacterium tuberculosis droplet nuclei from an infected person\u2019s cough, sneeze, or talk."},{"t":"TUBERCULOSIS","f":"Hallmark Signs & Symptoms","b":"Low-grade afternoon fever, night sweats, unexplained weight loss, productive cough lasting more than 2–3 weeks (may be blood-streaked, i.e. hemoptysis), fatigue, anorexia."},{"t":"TUBERCULOSIS","f":"Screening / Confirmatory Test","b":"Sputum AFB smear microscopy — primary diagnostic (3 consecutive sputum samples). Sputum culture — gold standard confirmatory (takes weeks). GeneXpert/PCR — rapid molecular test, detects rifampicin resistance. Mantoux/PPD (tuberculin skin test) screens for exposure, not active disease. Chest X-ray shows apical infiltrates/cavitations."},{"t":"TUBERCULOSIS","f":"Medical Management","b":"RIPE regimen — Rifampicin, Isoniazid, Pyrazinamide, Ethambutol (intensive phase of 2 months, continuation phase of 4 months with RIF plus INH). DOTS (Directly Observed Treatment, Short-course) is the Philippine NTP standard."},{"t":"TUBERCULOSIS","f":"Surgical Procedure","b":"Rarely needed — lobectomy/pneumonectomy for massive hemoptysis, or drug-resistant TB with localized destroyed lung."},{"t":"TUBERCULOSIS","f":"Nursing Management","b":"Airborne precautions: negative pressure room, N95 mask for healthcare workers, patient wears a surgical mask when transported, cover mouth when coughing. Monitor for medication side effects: INH can cause peripheral neuropathy, so give Vitamin B6/pyridoxine; Rifampicin causes orange body fluids and hepatotoxicity; Ethambutol can cause optic neuritis. Ensure DOTS compliance."},{"t":"TUBERCULOSIS","f":"Priority Nursing Diagnosis / Health Teaching","b":"Ineffective airway clearance; Risk for infection transmission; Noncompliance risk. Teaching: complete the FULL course of treatment (incomplete treatment risks drug resistance), cough etiquette, adequate home ventilation, nutrition support, contact tracing/screening of household members. Patient becomes non-infectious after roughly 2 weeks of effective treatment but must continue the full course."},{"t":"TUBERCULOSIS","f":"Pathophysiology","b":"Inhaled bacilli reach the alveoli and are ingested by macrophages, forming a Ghon focus/tubercle (granuloma) that walls off the bacteria. Primary infection may remain latent (contained, asymptomatic) or progress to active disease if the immune system weakens, causing caseous necrosis and cavitation. Bacilli then spread via the bronchi (pulmonary spread) or bloodstream (miliary/extrapulmonary TB)."},{"t":"MALIGNANT NEOPLASMS","f":"Definition","b":"Uncontrolled, abnormal cell growth with potential for local invasion and distant metastasis, due to genetic mutations disrupting normal cell regulation."},{"t":"MALIGNANT NEOPLASMS","f":"Risk Factors","b":"Tobacco/alcohol use, family history/genetic mutations (BRCA1/2), radiation/chemical carcinogen exposure, chronic infections (HPV, Hepatitis B/C, H. pylori), obesity, age, poor diet."},{"t":"MALIGNANT NEOPLASMS","f":"Possible Causes","b":"Genetic mutation (inherited or acquired) affecting oncogenes or tumor suppressor genes, causing loss of normal cell cycle control."},{"t":"MALIGNANT NEOPLASMS","f":"Hallmark Signs & Symptoms","b":"CAUTION mnemonic: Change in bowel/bladder habits, A sore that doesn\u2019t heal, Unusual bleeding/discharge, Thickening or lump, Indigestion/dysphagia, Obvious change in wart/mole, Nagging cough/hoarseness. Also unexplained weight loss, fatigue, cachexia (late)."},{"t":"MALIGNANT NEOPLASMS","f":"Screening / Confirmatory Test","b":"Biopsy — definitive/gold standard for diagnosis (histopathology). Tumor markers (CEA, CA-125, PSA, AFP) are used for monitoring, not definitive diagnosis. Imaging (CT, MRI, PET scan) for staging. Pap smear (cervical), mammography (breast), colonoscopy (colon) are screening tools."},{"t":"MALIGNANT NEOPLASMS","f":"Medical Management","b":"Chemotherapy (systemic, cell-cycle specific/non-specific agents), radiation therapy (external beam or brachytherapy), targeted therapy, immunotherapy, hormonal therapy (breast/prostate)."},{"t":"MALIGNANT NEOPLASMS","f":"Surgical Procedure","b":"Tumor excision/resection (curative, palliative, or reconstructive), extent depends on staging (TNM system: Tumor size, Node involvement, Metastasis)."},{"t":"MALIGNANT NEOPLASMS","f":"Nursing Management","b":"Monitor for chemo side effects (myelosuppression, requiring neutropenic precautions and infection-risk monitoring; nausea/vomiting; mucositis), radiation skin care, pain management (WHO analgesic ladder), nutritional support, monitor labs (CBC before each chemo cycle), central line/port care."},{"t":"MALIGNANT NEOPLASMS","f":"Priority Nursing Diagnosis / Health Teaching","b":"Risk for infection (neutropenia); Imbalanced nutrition; Chronic pain; Anticipatory grieving; Disturbed body image. Teaching: neutropenic precautions (avoid crowds, raw foods), report fever immediately (an oncologic emergency), energy conservation, importance of follow-up screening, psychosocial/hospice support as appropriate."},{"t":"MALIGNANT NEOPLASMS","f":"Pathophysiology","b":"A mutation in DNA (oncogene activation or tumor suppressor gene inactivation) causes loss of contact inhibition and apoptosis regulation, leading to uncontrolled clonal proliferation. The tumor recruits its own blood supply (angiogenesis) and invades surrounding tissue locally. Cells detach and enter the lymphatic/vascular system, resulting in metastasis to distant organs."},{"t":"DIABETES MELLITUS","f":"Definition","b":"Chronic metabolic disorder characterized by hyperglycemia due to defects in insulin secretion (Type 1), insulin resistance (Type 2), or gestational hormonal changes."},{"t":"DIABETES MELLITUS","f":"Risk Factors","b":"Type 1: genetic/autoimmune factors, family history. Type 2: obesity, sedentary lifestyle, family history, age over 45, metabolic syndrome, gestational diabetes history, PCOS."},{"t":"DIABETES MELLITUS","f":"Possible Causes","b":"Type 1: autoimmune destruction of pancreatic beta cells, causing absolute insulin deficiency. Type 2: insulin resistance combined with progressive beta cell dysfunction."},{"t":"DIABETES MELLITUS","f":"Hallmark Signs & Symptoms","b":"The 3 P\u2019s: Polyuria, Polydipsia, Polyphagia. Also unexplained weight loss (Type 1), fatigue, blurred vision, slow-healing wounds, recurrent infections."},{"t":"DIABETES MELLITUS","f":"Screening / Confirmatory Test","b":"Fasting Blood Sugar (FBS) 126 mg/dL or greater. HbA1c 6.5% or greater — reflects glucose control over the past 2–3 months (gold standard for ongoing monitoring). OGTT (Oral Glucose Tolerance Test) 200 mg/dL or greater at 2 hours. Random plasma glucose 200 mg/dL or greater plus symptoms."},{"t":"DIABETES MELLITUS","f":"Medical Management","b":"Type 1: insulin therapy (basal-bolus regimen) is mandatory and lifelong. Type 2: lifestyle modification first, oral hypoglycemics (metformin first-line), insulin if needed. Monitor for complications: DKA (Type 1), HHS (Type 2)."},{"t":"DIABETES MELLITUS","f":"Surgical Procedure","b":"Bariatric surgery (Type 2, for eligible obese patients, can induce remission); pancreas transplant (rare, Type 1); debridement/amputation for severe diabetic foot complications."},{"t":"DIABETES MELLITUS","f":"Nursing Management","b":"Blood glucose monitoring, insulin administration technique/site rotation, recognize and manage hypoglycemia (give 15g of fast-acting carbs, e.g. juice, if the patient is conscious) versus hyperglycemia/DKA (fruity breath, Kussmaul breathing, dehydration), daily foot care/inspection, wound care."},{"t":"DIABETES MELLITUS","f":"Priority Nursing Diagnosis / Health Teaching","b":"Risk for unstable blood glucose; Risk for infection; Impaired skin integrity; Deficient knowledge. Teaching: diet (carb counting), exercise, medication adherence, self-monitoring of blood glucose, foot care (never walk barefoot, check feet daily, proper footwear), recognize hypo/hyperglycemia signs, sick-day rules."},{"t":"DIABETES MELLITUS","f":"Pathophysiology","b":"Insulin deficiency or resistance prevents glucose from entering cells, causing hyperglycemia in the blood while cells are effectively \u201cstarving.\u201d The body breaks down fat and protein for energy, producing ketones (Type 1, DKA risk). Osmotic diuresis from glucosuria causes polyuria, leading to dehydration and electrolyte loss. Long-term glycation of blood vessels causes microvascular complications (retinopathy, nephropathy, neuropathy) and macrovascular complications (CAD, stroke, peripheral artery disease)."},{"t":"CHRONIC KIDNEY DISEASE","f":"Definition","b":"Progressive, irreversible loss of kidney function over 3 months or more, classified by GFR stages, from Stage 1 (normal GFR with kidney damage) to Stage 5 (ESRD, GFR under 15, requiring dialysis/transplant)."},{"t":"CHRONIC KIDNEY DISEASE","f":"Risk Factors","b":"Diabetes mellitus (the #1 cause), hypertension (the #2 cause), glomerulonephritis, polycystic kidney disease, recurrent UTIs/obstruction, nephrotoxic drug use, family history."},{"t":"CHRONIC KIDNEY DISEASE","f":"Possible Causes","b":"Progressive nephron destruction from chronic hyperglycemia (diabetic nephropathy) or chronic hypertensive damage to renal vasculature, or primary kidney disease."},{"t":"CHRONIC KIDNEY DISEASE","f":"Hallmark Signs & Symptoms","b":"Early stages are often asymptomatic. As disease progresses: fatigue, edema (fluid overload), oliguria/anuria, hypertension, uremic symptoms (nausea, pruritus, uremic frost, metallic taste), anemia (from decreased erythropoietin), hyperkalemia (cardiac arrhythmia risk)."},{"t":"CHRONIC KIDNEY DISEASE","f":"Screening / Confirmatory Test","b":"GFR (Glomerular Filtration Rate) — the best overall indicator of kidney function, calculated from creatinine. Serum creatinine and BUN are elevated. Urinalysis shows proteinuria, hematuria. Renal ultrasound rules out obstruction and assesses kidney size (small/shrunken in CKD)."},{"t":"CHRONIC KIDNEY DISEASE","f":"Medical Management","b":"Manage the underlying cause (BP/glucose control), phosphate binders, erythropoietin-stimulating agents (for anemia), sodium bicarbonate (for acidosis), dietary restriction (protein, sodium, potassium, phosphorus), fluid restriction."},{"t":"CHRONIC KIDNEY DISEASE","f":"Surgical Procedure","b":"AV fistula/graft creation for hemodialysis access (ideally placed months before dialysis starts to allow maturation), peritoneal dialysis catheter placement, kidney transplant (the definitive treatment for ESRD)."},{"t":"CHRONIC KIDNEY DISEASE","f":"Nursing Management","b":"Monitor intake and output, daily weights, fluid restriction compliance, dietary teaching (renal diet), monitor labs (potassium, phosphorus, hemoglobin). Hemodialysis specifics: assess the AV fistula for bruit and thrill, avoid BP measurement/venipuncture on the fistula arm, monitor for disequilibrium syndrome post-dialysis. Peritoneal dialysis specifics: monitor for peritonitis (cloudy effluent is the hallmark sign), use sterile technique with exchanges."},{"t":"CHRONIC KIDNEY DISEASE","f":"Priority Nursing Diagnosis / Health Teaching","b":"Excess fluid volume; Risk for electrolyte imbalance (hyperkalemia); Imbalanced nutrition; Risk for infection (dialysis access). Teaching: fluid/dietary restrictions, avoid foods high in potassium/phosphorus (bananas, oranges, dairy), protect the dialysis access site, medication compliance (phosphate binders taken with meals), recognize signs of fluid overload/infection."},{"t":"CHRONIC KIDNEY DISEASE","f":"Pathophysiology","b":"Progressive nephron loss causes remaining nephrons to hyperfilter as compensation, until they too are overwhelmed. Decreased GFR leads to retention of waste products (urea, creatinine, i.e. azotemia) and fluid, plus electrolyte imbalances (hyperkalemia, hyperphosphatemia). Decreased erythropoietin production causes anemia. Decreased activation of Vitamin D causes renal osteodystrophy. Metabolic acidosis develops because the kidneys can no longer excrete hydrogen ions. Eventually uremia affects all body systems."},{"t":"SEPSIS","f":"Definition","b":"Life-threatening organ dysfunction caused by a dysregulated host response to infection. Septic shock is sepsis plus persistent hypotension requiring vasopressors despite fluid resuscitation."},{"t":"SEPSIS","f":"Risk Factors","b":"Immunocompromised status, elderly, infants, indwelling devices (catheters, central lines), recent surgery/wounds, chronic diseases (diabetes, CKD, cancer), extremes of age."},{"t":"SEPSIS","f":"Possible Causes","b":"Untreated or undertreated infection (pneumonia, UTI, wound infection, intra-abdominal infection) that triggers a systemic inflammatory cascade."},{"t":"SEPSIS","f":"Hallmark Signs & Symptoms","b":"qSOFA criteria: altered mentation, respiratory rate 22/min or greater, systolic BP 100 mmHg or less. Also fever or hypothermia, tachycardia, tachypnea, warm flushed skin (early, \u201cwarm shock\u201d) progressing to cold clammy skin and hypotension (late, \u201ccold shock\u201d), decreased urine output, elevated lactate."},{"t":"SEPSIS","f":"Screening / Confirmatory Test","b":"Blood cultures (times two, drawn before antibiotics) to identify the causative organism. Serum lactate — elevated levels indicate tissue hypoperfusion and are used to guide resuscitation. CBC (leukocytosis or leukopenia), procalcitonin."},{"t":"SEPSIS","f":"Medical Management","b":"Surviving Sepsis \u201cHour-1 Bundle\u201d: obtain lactate and blood cultures BEFORE giving antibiotics, then give broad-spectrum antibiotics within 1 hour of recognition, 30 mL/kg IV crystalloid fluid bolus for hypotension or lactate 4 or greater, and vasopressors (norepinephrine first-line) if still hypotensive after fluids."},{"t":"SEPSIS","f":"Surgical Procedure","b":"Source control: drainage of abscess, debridement of infected/necrotic tissue, removal of infected device/line."},{"t":"SEPSIS","f":"Nursing Management","b":"Frequent vital sign monitoring, obtain cultures before giving antibiotics, administer antibiotics as soon as possible (time-critical), monitor urine output (goal above 0.5 mL/kg/hr), monitor for signs of worsening organ dysfunction, central line care, early mobilization once stable."},{"t":"SEPSIS","f":"Priority Nursing Diagnosis / Health Teaching","b":"Ineffective tissue perfusion; Risk for shock; Hyperthermia/Hypothermia; Decreased cardiac output. Teaching for recovering patients/families: complete the antibiotic course, practice hand hygiene, recognize early infection signs, wound care, importance of vaccination for high-risk patients."},{"t":"SEPSIS","f":"Pathophysiology","b":"Infection triggers a massive release of inflammatory mediators (cytokines, TNF-alpha, IL-6), causing widespread vasodilation and increased capillary permeability. Fluid shifts from the intravascular to the interstitial space, causing relative hypovolemia and hypotension. This leads to tissue hypoperfusion, cellular hypoxia, anaerobic metabolism, and lactic acidosis. If uncontrolled, this progresses to multi-organ dysfunction syndrome (MODS) and death."},{"t":"HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION","f":"Definition","b":"Sustained elevated arterial blood pressure (140/90 or greater per older JNC guidelines; 130/80 or greater per newer ACC/AHA guidelines). Known as \u201cthe silent killer\u201d because it is often asymptomatic until complications arise."},{"t":"HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION","f":"Risk Factors","b":"Family history, high sodium diet, obesity, sedentary lifestyle, smoking, alcohol, stress, age, African descent, diabetes, chronic kidney disease."},{"t":"HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION","f":"Possible Causes","b":"Primary/essential hypertension (90–95% of cases): no identifiable cause, multifactorial. Secondary hypertension: renal disease, endocrine disorders (pheochromocytoma, Cushing\u2019s), coarctation of the aorta, medications."},{"t":"HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION","f":"Hallmark Signs & Symptoms","b":"Often asymptomatic (\u201csilent killer\u201d). When symptomatic or severe: headache (occipital, morning), dizziness, blurred vision, epistaxis. Hypertensive crisis (above 180/120) presents with severe headache, visual changes, chest pain, dyspnea, confusion, and is a medical emergency."},{"t":"HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION","f":"Screening / Confirmatory Test","b":"Serial BP measurements on two or more separate occasions is the primary diagnostic method. Target organ assessment includes fundoscopic exam (retinopathy), urinalysis (proteinuria indicates kidney damage), ECG/echo (LVH, left ventricular hypertrophy), and BUN/creatinine (renal involvement)."},{"t":"HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION","f":"Medical Management","b":"Lifestyle modification is first-line (DASH diet, weight loss, exercise, sodium restriction, limit alcohol). Pharmacologic options: ACE inhibitors/ARBs, calcium channel blockers, diuretics (thiazides first-line), beta-blockers. For hypertensive emergency: IV agents (nitroprusside, labetalol) to gradually lower BP — no more than 25% in the first hour, to avoid rapid drops causing ischemia."},{"t":"HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION","f":"Surgical Procedure","b":"Not a primary treatment; may address secondary causes, e.g. adrenalectomy for pheochromocytoma, renal artery angioplasty for renal artery stenosis."},{"t":"HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION","f":"Nursing Management","b":"Regular BP monitoring (correct technique/cuff size), monitor for signs of target organ damage, medication administration/side effect monitoring (orthostatic hypotension is common with many antihypertensives, so teach slow position changes), weight/dietary monitoring."},{"t":"HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION","f":"Priority Nursing Diagnosis / Health Teaching","b":"Risk for decreased cardiac output; Noncompliance risk; Deficient knowledge; Risk for ineffective cerebral tissue perfusion (in crisis). Teaching: medication adherence, never stop abruptly (risk of rebound hypertension), DASH diet/low sodium, regular home BP monitoring, weight management, stress reduction, recognize hypertensive crisis symptoms and seek emergency care."},{"t":"HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION","f":"Pathophysiology","b":"Increased peripheral vascular resistance and/or increased cardiac output sustains elevated arterial pressure. Chronic pressure damages the vascular endothelium, accelerating atherosclerosis, and causes target organ damage: the heart (LVH leading to heart failure), the brain (stroke), the kidneys (nephrosclerosis leading to CKD), and the eyes (retinopathy). Hypertensive crisis occurs when autoregulation fails, causing acute end-organ damage."}];
+
+const QUIZ_DATA = [{"id":0,"topic":"Ischemic Heart Disease (CAD / MI)","q":"A client presents with substernal chest pain unrelieved by rest, diaphoresis, and a feeling of impending doom. Which diagnostic test should the nurse anticipate FIRST?","choices":["A. Troponin level","B. 12-lead ECG","C. Chest X-ray","D. Cardiac catheterization"],"answer":"B","rationale":"A 12-lead ECG should be obtained within 10 minutes of arrival — it is the fastest way to detect ST changes and guide immediate treatment decisions, even before biomarker results return."},{"id":1,"topic":"Ischemic Heart Disease (CAD / MI)","q":"Which cardiac biomarker is considered the MOST specific indicator of myocardial injury?","choices":["A. CK-MB","B. Myoglobin","C. Troponin I/T","D. LDH"],"answer":"C","rationale":"Troponin I/T is highly specific to cardiac muscle damage, rises within 3–12 hours, peaks at 24 hours, and can remain elevated for 7–10 days."},{"id":2,"topic":"Ischemic Heart Disease (CAD / MI)","q":"The nurse is administering MONA-B therapy to a client with acute MI. Which finding would require the nurse to HOLD the beta-blocker and notify the physician?","choices":["A. Blood pressure 130/80 mmHg","B. Heart rate 48 bpm","C. Respiratory rate 18/min","D. Pain rated 4/10"],"answer":"B","rationale":"Beta-blockers slow heart rate and can worsen bradycardia. A heart rate of 48 bpm is below normal and warrants holding the dose and notifying the physician."},{"id":3,"topic":"Ischemic Heart Disease (CAD / MI)","q":"Following PCI with stent placement via the femoral approach, which nursing action is the PRIORITY?","choices":["A. Encourage ambulation immediately","B. Keep the affected limb straight and monitor the access site","C. Apply a warm compress to the insertion site","D. Elevate the head of bed to 90 degrees"],"answer":"B","rationale":"The limb must be kept straight to prevent bleeding/hematoma at the femoral access site, and the site must be closely monitored for signs of bleeding."},{"id":4,"topic":"Ischemic Heart Disease (CAD / MI)","q":"A client recovering from MI asks why they must continue taking a beta-blocker even after feeling better. What is the nurse's BEST response?","choices":["A. \"You can stop once your chest pain resolves completely.\"","B. \"This medication should never be stopped abruptly, as it may cause rebound cardiac events.\"","C. \"This is only needed if your blood pressure remains high.\"","D. \"You may stop taking it once you complete cardiac rehab.\""],"answer":"B","rationale":"Beta-blockers must never be discontinued abruptly due to the risk of rebound tachycardia, hypertension, and myocardial ischemia."},{"id":5,"topic":"Cerebrovascular Disease (Stroke / CVA)","q":"A client arrives at the ER with sudden facial drooping, arm weakness, and slurred speech. Which diagnostic test must be performed FIRST before any thrombolytic therapy is considered?","choices":["A. MRI","B. Non-contrast CT scan","C. Carotid duplex ultrasound","D. Cerebral angiography"],"answer":"B","rationale":"A non-contrast CT scan must be done immediately to differentiate ischemic from hemorrhagic stroke, since tPA is contraindicated in hemorrhagic stroke."},{"id":6,"topic":"Cerebrovascular Disease (Stroke / CVA)","q":"tPA is most effective and safest when administered within which time frame from symptom onset?","choices":["A. 30 minutes","B. 1 hour","C. 3–4.5 hours","D. 12 hours"],"answer":"C","rationale":"tPA should ideally be given within 3–4.5 hours of symptom onset, after hemorrhagic stroke has been ruled out by CT scan."},{"id":7,"topic":"Cerebrovascular Disease (Stroke / CVA)","q":"The nurse notes bradycardia, widened pulse pressure, and irregular respirations in a client with a hemorrhagic stroke. This assessment finding is known as:","choices":["A. Cushing's triad","B. Homans' sign","C. Chvostek's sign","D. Kernig's sign"],"answer":"A","rationale":"Cushing's triad (bradycardia, widened pulse pressure, irregular respirations) indicates increased intracranial pressure — a neurologic emergency."},{"id":8,"topic":"Cerebrovascular Disease (Stroke / CVA)","q":"Which nursing intervention is a PRIORITY for a client immediately after an acute stroke, before oral intake is allowed?","choices":["A. Perform a swallow study","B. Offer thickened liquids","C. Begin oral medications","D. Provide a full diet tray"],"answer":"A","rationale":"Clients must remain NPO until a swallow study confirms it is safe to eat, due to high aspiration risk after a stroke."},{"id":9,"topic":"Cerebrovascular Disease (Stroke / CVA)","q":"For a client on bed rest post-stroke, positioning the head of the bed at 30 degrees primarily helps to:","choices":["A. Improve venous return from the legs","B. Decrease intracranial pressure","C. Prevent aspiration only","D. Increase cerebral blood flow"],"answer":"B","rationale":"Elevating the head of bed to 30 degrees promotes venous drainage from the brain and helps reduce intracranial pressure."},{"id":10,"topic":"Pneumonia (Lower Respiratory Tract Infection)","q":"Which diagnostic test is considered the GOLD STANDARD for confirming pneumonia?","choices":["A. Sputum culture","B. Chest X-ray","C. CBC","D. Pulse oximetry"],"answer":"B","rationale":"Chest X-ray is the gold standard for diagnosing pneumonia, revealing infiltrates or consolidation in the affected lung."},{"id":11,"topic":"Pneumonia (Lower Respiratory Tract Infection)","q":"A client with pneumonia has thick, tenacious secretions. Which nursing intervention would BEST help thin the secretions?","choices":["A. Restrict oral fluids","B. Encourage adequate hydration","C. Apply a cool compress","D. Position supine flat"],"answer":"B","rationale":"Adequate hydration helps thin respiratory secretions, making them easier to expectorate."},{"id":12,"topic":"Pneumonia (Lower Respiratory Tract Infection)","q":"Which organism is the MOST COMMON cause of community-acquired pneumonia?","choices":["A. Pseudomonas aeruginosa","B. Klebsiella pneumoniae","C. Streptococcus pneumoniae","D. Staphylococcus aureus"],"answer":"C","rationale":"Streptococcus pneumoniae is the most common causative organism of community-acquired pneumonia."},{"id":13,"topic":"Pneumonia (Lower Respiratory Tract Infection)","q":"What is the BEST positioning for a client with pneumonia to promote optimal lung expansion?","choices":["A. Supine","B. Trendelenburg","C. High Fowler's/Semi-Fowler's","D. Left lateral"],"answer":"C","rationale":"High Fowler's or semi-Fowler's positioning allows for maximum lung expansion and easier breathing."},{"id":14,"topic":"Pneumonia (Lower Respiratory Tract Infection)","q":"A client with pneumonia develops sudden pleuritic chest pain and a persistent effusion is suspected. Which procedure should the nurse anticipate?","choices":["A. Bronchoscopy","B. Thoracentesis","C. Lobectomy","D. Tracheostomy"],"answer":"B","rationale":"Thoracentesis is performed to remove and analyze pleural fluid when a pleural effusion or empyema is suspected."},{"id":15,"topic":"Chronic Obstructive Pulmonary Disease (COPD)","q":"Which test is the GOLD STANDARD for diagnosing COPD?","choices":["A. Chest X-ray","B. Arterial blood gas","C. Spirometry (PFT)","D. Sputum culture"],"answer":"C","rationale":"Spirometry showing an FEV1/FVC ratio under 70% with poor bronchodilator reversibility confirms COPD diagnosis."},{"id":16,"topic":"Chronic Obstructive Pulmonary Disease (COPD)","q":"A client with COPD is receiving oxygen therapy. What is the SAFE flow rate the nurse should maintain?","choices":["A. 1–2 L/min","B. 4–6 L/min","C. 8–10 L/min","D. 10–15 L/min via non-rebreather"],"answer":"A","rationale":"Low-flow oxygen (1–2 L/min) is used in COPD clients to avoid suppressing the hypoxic drive, which is their primary stimulus to breathe."},{"id":17,"topic":"Chronic Obstructive Pulmonary Disease (COPD)","q":"Which client teaching is the TOP PRIORITY for someone newly diagnosed with COPD?","choices":["A. Increase dietary fiber","B. Smoking cessation","C. Limit fluid intake","D. Avoid all physical activity"],"answer":"B","rationale":"Smoking cessation is the single most important intervention to slow disease progression in COPD."},{"id":18,"topic":"Chronic Obstructive Pulmonary Disease (COPD)","q":"A COPD client demonstrates pursed-lip breathing. What is the PRIMARY purpose of this technique?","choices":["A. To increase oxygen saturation instantly","B. To prevent airway collapse and promote CO2 elimination","C. To reduce heart rate","D. To improve swallowing"],"answer":"B","rationale":"Pursed-lip breathing creates back-pressure that keeps airways open longer, helping trapped air and CO2 to be exhaled more completely."},{"id":19,"topic":"Chronic Obstructive Pulmonary Disease (COPD)","q":"Which physical finding is classically associated with long-standing emphysema?","choices":["A. Barrel chest","B. Pitting edema","C. Clubbed fingers only","D. Ascites"],"answer":"A","rationale":"Barrel chest results from chronic air trapping and hyperinflation of the lungs, characteristic of emphysema (\"pink puffer\")."},{"id":20,"topic":"Tuberculosis (TB)","q":"Which precaution should be implemented for a client with suspected active pulmonary TB?","choices":["A. Contact precautions","B. Droplet precautions","C. Airborne precautions","D. Standard precautions only"],"answer":"C","rationale":"TB is spread via airborne droplet nuclei, requiring airborne precautions including a negative pressure room and N95 respirator use."},{"id":21,"topic":"Tuberculosis (TB)","q":"A client taking isoniazid (INH) for TB should also be given which supplement to prevent a common side effect?","choices":["A. Vitamin B6 (pyridoxine)","B. Vitamin C","C. Vitamin D","D. Folic acid"],"answer":"A","rationale":"INH can cause peripheral neuropathy; Vitamin B6 (pyridoxine) is given prophylactically to prevent this side effect."},{"id":22,"topic":"Tuberculosis (TB)","q":"Which test is the GOLD STANDARD confirmatory test for active TB?","choices":["A. Mantoux/PPD skin test","B. Chest X-ray","C. Sputum culture","D. CBC"],"answer":"C","rationale":"Sputum culture is the confirmatory gold standard, though it takes weeks; AFB smear is used for quicker initial screening."},{"id":23,"topic":"Tuberculosis (TB)","q":"A client on rifampicin should be informed that this medication commonly causes:","choices":["A. Orange-colored body fluids","B. Permanent hearing loss","C. Blue-tinged skin","D. Weight gain"],"answer":"A","rationale":"Rifampicin is known to cause orange/red discoloration of urine, sweat, tears, and other body fluids — a harmless but important teaching point."},{"id":24,"topic":"Tuberculosis (TB)","q":"A client asks how long they need to take TB medications. What is the nurse's BEST response?","choices":["A. \"Only until your cough resolves.\"","B. \"You must complete the full prescribed course, even after feeling better.\"","C. \"Two weeks is usually enough.\"","D. \"You can stop once your sputum test is negative.\""],"answer":"B","rationale":"Incomplete treatment is the leading cause of drug-resistant TB; the full course (intensive + continuation phase) must be completed."},{"id":25,"topic":"Malignant Neoplasms (Cancer)","q":"Which diagnostic test is considered DEFINITIVE for confirming a cancer diagnosis?","choices":["A. Tumor marker (e.g., CEA)","B. CT scan","C. Biopsy","D. PET scan"],"answer":"C","rationale":"Biopsy with histopathologic examination is the only definitive/gold standard method to confirm malignancy."},{"id":26,"topic":"Malignant Neoplasms (Cancer)","q":"A client receiving chemotherapy has an absolute neutrophil count (ANC) of 400/mm³. Which nursing intervention is the PRIORITY?","choices":["A. Encourage visitors to boost morale","B. Implement neutropenic precautions","C. Increase dietary fiber","D. Apply warm compresses to injection sites"],"answer":"B","rationale":"A low ANC indicates neutropenia and high infection risk; neutropenic precautions (private room, avoid raw foods/crowds, strict hand hygiene) are essential."},{"id":27,"topic":"Malignant Neoplasms (Cancer)","q":"In the TNM staging system, what does the 'N' represent?","choices":["A. Number of tumors","B. Node involvement","C. Necrosis level","D. New metastasis"],"answer":"B","rationale":"In TNM staging, T = tumor size, N = node involvement, M = metastasis."},{"id":28,"topic":"Malignant Neoplasms (Cancer)","q":"A client undergoing chemotherapy reports a fever of 38.5°C. What is the nurse's PRIORITY action?","choices":["A. Give an antipyretic and reassess in 4 hours","B. Notify the physician immediately — this is an oncologic emergency","C. Document and continue routine care","D. Encourage increased fluid intake only"],"answer":"B","rationale":"Fever in a neutropenic/chemotherapy client is considered an oncologic emergency due to the high risk of rapidly progressing sepsis."},{"id":29,"topic":"Malignant Neoplasms (Cancer)","q":"Which teaching point should the nurse emphasize for early cancer detection using the CAUTION mnemonic?","choices":["A. Occasional mild fatigue is always a warning sign","B. A sore that does not heal should be evaluated","C. Weight gain is a hallmark warning sign","D. Cancer symptoms always include severe pain early on"],"answer":"B","rationale":"\"A sore that doesn't heal\" is one of the CAUTION warning signs that should prompt medical evaluation."},{"id":30,"topic":"Diabetes Mellitus","q":"Which laboratory test reflects a client's average blood glucose control over the past 2–3 months?","choices":["A. Fasting blood sugar","B. Random blood glucose","C. HbA1c","D. Oral glucose tolerance test"],"answer":"C","rationale":"HbA1c reflects average glycemic control over 2–3 months and is the gold standard for monitoring long-term diabetes management."},{"id":31,"topic":"Diabetes Mellitus","q":"A conscious client with Type 1 diabetes reports shakiness, sweating, and confusion. Blood glucose is 58 mg/dL. What should the nurse give FIRST?","choices":["A. Regular insulin","B. 15 g of a fast-acting carbohydrate (e.g., juice)","C. A high-protein snack","D. IV normal saline"],"answer":"B","rationale":"For a conscious hypoglycemic client, 15 g of fast-acting carbohydrate should be given immediately, followed by rechecking glucose in 15 minutes."},{"id":32,"topic":"Diabetes Mellitus","q":"A client in DKA is exhibiting deep, rapid breathing. This is known as:","choices":["A. Cheyne-Stokes respirations","B. Kussmaul breathing","C. Biot's respirations","D. Agonal breathing"],"answer":"B","rationale":"Kussmaul breathing is a compensatory mechanism to blow off CO2 and correct the metabolic acidosis seen in DKA."},{"id":33,"topic":"Diabetes Mellitus","q":"Which teaching point is PRIORITY for a client with diabetes regarding foot care?","choices":["A. Soak feet in hot water daily","B. Walk barefoot at home to \"air out\" the feet","C. Inspect feet daily and never walk barefoot","D. Trim calluses using a razor blade"],"answer":"C","rationale":"Diabetic neuropathy reduces sensation, so daily foot inspection and avoiding barefoot walking are essential to prevent unnoticed injury and ulceration."},{"id":34,"topic":"Diabetes Mellitus","q":"Type 1 diabetes is primarily caused by:","choices":["A. Insulin resistance from obesity","B. Autoimmune destruction of pancreatic beta cells","C. Excessive dietary sugar intake","D. Chronic pancreatitis"],"answer":"B","rationale":"Type 1 diabetes results from autoimmune destruction of insulin-producing beta cells, leading to absolute insulin deficiency."},{"id":35,"topic":"Chronic Kidney Disease (CKD) & Dialysis","q":"Which laboratory value is considered the BEST overall indicator of kidney function?","choices":["A. Serum creatinine alone","B. BUN alone","C. Glomerular Filtration Rate (GFR)","D. Urine specific gravity"],"answer":"C","rationale":"GFR is the best overall indicator of kidney function and is used to stage CKD."},{"id":36,"topic":"Chronic Kidney Disease (CKD) & Dialysis","q":"The nurse is caring for a client with an AV fistula for hemodialysis. Which assessment finding indicates the fistula is patent?","choices":["A. Absence of pulse at the site","B. Presence of bruit and thrill","C. Cool, pale extremity","D. Sharp pain on palpation"],"answer":"B","rationale":"A palpable thrill and audible bruit over the AV fistula confirm adequate blood flow and patency."},{"id":37,"topic":"Chronic Kidney Disease (CKD) & Dialysis","q":"Which of the following is the MOST common cause of chronic kidney disease?","choices":["A. Polycystic kidney disease","B. Diabetes mellitus","C. Recurrent UTIs","D. NSAID use"],"answer":"B","rationale":"Diabetes mellitus is the leading cause of CKD, followed by hypertension."},{"id":38,"topic":"Chronic Kidney Disease (CKD) & Dialysis","q":"A client on peritoneal dialysis develops cloudy dialysate effluent. This finding is MOST indicative of:","choices":["A. Normal dialysis exchange","B. Peritonitis","C. Fluid volume deficit","D. Hypokalemia"],"answer":"B","rationale":"Cloudy effluent is the hallmark sign of peritonitis, a serious complication of peritoneal dialysis requiring prompt treatment."},{"id":39,"topic":"Chronic Kidney Disease (CKD) & Dialysis","q":"Which food should the nurse instruct a client with CKD to LIMIT due to the risk of hyperkalemia?","choices":["A. White rice","B. Bananas","C. Apples","D. White bread"],"answer":"B","rationale":"Bananas are high in potassium and should be limited in clients with CKD who are at risk for hyperkalemia."},{"id":40,"topic":"Sepsis","q":"In managing a client with suspected sepsis, which action should be performed BEFORE administering antibiotics?","choices":["A. Obtain blood cultures","B. Start vasopressors","C. Administer antipyretics","D. Insert a urinary catheter"],"answer":"A","rationale":"Blood cultures must be drawn before antibiotics are given, so the causative organism can be accurately identified."},{"id":41,"topic":"Sepsis","q":"According to the Surviving Sepsis \"Hour-1 Bundle,\" antibiotics should be administered within how many hours of recognition?","choices":["A. 30 minutes","B. 1 hour","C. 3 hours","D. 6 hours"],"answer":"B","rationale":"Broad-spectrum antibiotics should be given within 1 hour of sepsis recognition to reduce mortality risk."},{"id":42,"topic":"Sepsis","q":"Which laboratory value indicates tissue hypoperfusion and is used to guide resuscitation in sepsis?","choices":["A. Serum lactate","B. Serum sodium","C. Serum calcium","D. Serum albumin"],"answer":"A","rationale":"Elevated serum lactate indicates anaerobic metabolism from poor tissue perfusion and is a key marker in sepsis management."},{"id":43,"topic":"Sepsis","q":"A client in early (\"warm\") septic shock would MOST likely present with:","choices":["A. Cold, clammy skin and hypotension","B. Warm, flushed skin and tachycardia","C. Cyanosis and bradycardia","D. Pallor and hypertension"],"answer":"B","rationale":"Early sepsis often presents with warm, flushed skin due to vasodilation, before progressing to cold, clammy skin in later (\"cold\") shock."},{"id":44,"topic":"Sepsis","q":"The first-line vasopressor used for a client in septic shock who remains hypotensive despite fluid resuscitation is:","choices":["A. Dopamine","B. Norepinephrine","C. Epinephrine","D. Phenylephrine"],"answer":"B","rationale":"Norepinephrine is the first-line vasopressor recommended in septic shock management."},{"id":45,"topic":"Hypertensive Diseases / Complications of Hypertension","q":"A client's blood pressure is measured at 190/125 mmHg with severe headache and blurred vision. What is the PRIORITY nursing action?","choices":["A. Lower BP to normal range within 30 minutes","B. Administer IV antihypertensives to gradually lower BP, no more than 25% in the first hour","C. Give an oral antihypertensive and recheck in 4 hours","D. Elevate the legs and recheck in 1 hour"],"answer":"B","rationale":"In hypertensive crisis, BP must be lowered gradually (no more than 25% in the first hour) to avoid cerebral ischemia from too-rapid pressure drops."},{"id":46,"topic":"Hypertensive Diseases / Complications of Hypertension","q":"Hypertension is often called the \"silent killer\" because it:","choices":["A. Always causes immediate chest pain","B. Is often asymptomatic until complications arise","C. Only affects elderly clients","D. Causes noticeable symptoms in all clients"],"answer":"B","rationale":"Hypertension is typically asymptomatic in its early stages, allowing damage to target organs to progress silently."},{"id":47,"topic":"Hypertensive Diseases / Complications of Hypertension","q":"Which class of medication is considered FIRST-LINE for uncomplicated essential hypertension?","choices":["A. Thiazide diuretics","B. Beta-blockers only","C. Alpha-blockers","D. Loop diuretics"],"answer":"A","rationale":"Thiazide diuretics are commonly recommended as first-line pharmacologic treatment for essential hypertension, alongside ACE inhibitors/ARBs and calcium channel blockers."},{"id":48,"topic":"Hypertensive Diseases / Complications of Hypertension","q":"A client newly prescribed an antihypertensive should be taught to prevent which common side effect by rising slowly from sitting or lying?","choices":["A. Orthostatic hypotension","B. Hyperkalemia","C. Tachycardia","D. Hyperglycemia"],"answer":"A","rationale":"Many antihypertensives cause orthostatic hypotension; teaching slow position changes helps prevent dizziness and falls."},{"id":49,"topic":"Hypertensive Diseases / Complications of Hypertension","q":"Sustained uncontrolled hypertension MOST directly leads to which of the following target organ complications?","choices":["A. Left ventricular hypertrophy, stroke, and nephrosclerosis","B. Hyperthyroidism","C. Osteoporosis","D. Peptic ulcer disease"],"answer":"A","rationale":"Chronic hypertension damages the heart (LVH/heart failure), brain (stroke), and kidneys (nephrosclerosis/CKD) as key target organs."}];
+
+const WRONG_EXPLANATIONS = {
+0:{A:"Troponin takes hours to rise and confirm injury — it doesn't guide the immediate first step.",C:"A chest X-ray doesn't show cardiac ischemia; it's used to rule out other causes of chest pain.",D:"Cardiac catheterization is invasive and used later for diagnosis/treatment, not the immediate first test."},
+1:{A:"CK-MB is useful but less cardiac-specific than troponin and can be elevated in skeletal muscle injury.",B:"Myoglobin rises fastest but is the least specific — it's also found in skeletal muscle.",D:"LDH is a nonspecific marker of tissue damage seen in many conditions, not just cardiac injury."},
+2:{A:"130/80 mmHg is a normal-range blood pressure and doesn't contraindicate beta-blocker use.",C:"A respiratory rate of 18/min is within normal limits and not a concern for beta-blocker therapy.",D:"Pain of 4/10 doesn't relate to beta-blocker safety; it reflects ongoing ischemia, not a contraindication."},
+3:{A:"Immediate ambulation risks dislodging the clot at the access site and causing bleeding.",C:"A warm compress doesn't address the bleeding risk and isn't a standard post-PCI intervention.",D:"Elevating the head of bed to 90 degrees flexes the hip and can disrupt femoral site hemostasis."},
+4:{A:"Stopping once pain resolves ignores the drug's ongoing protective effect and rebound risk.",C:"Beta-blockers are prescribed regardless of current BP; stopping based on BP alone risks rebound ischemia.",D:"There's no set endpoint tied to completing rehab; abrupt discontinuation is unsafe at any point."},
+5:{A:"MRI is more sensitive for early ischemia but takes longer and is less readily available in the acute window.",C:"Carotid duplex assesses extracranial vessels for stroke risk, not acute bleed vs. clot differentiation.",D:"Cerebral angiography is invasive and used for planning intervention, not as the initial screening test."},
+6:{A:"30 minutes is too short a window to reliably confirm eligibility and complete pre-treatment workup.",B:"1 hour understates the actual approved window for tPA administration.",D:"12 hours is far beyond the safe window; risk of hemorrhagic transformation rises sharply after 4.5 hours."},
+7:{B:"Homans' sign is used to (unreliably) assess for deep vein thrombosis, not increased ICP.",C:"Chvostek's sign tests for hypocalcemia (facial twitching), unrelated to ICP.",D:"Kernig's sign assesses for meningeal irritation, not increased intracranial pressure."},
+8:{B:"Offering thickened liquids before a swallow study still risks aspiration if dysphagia hasn't been assessed.",C:"Starting oral medications before swallow clearance risks aspiration.",D:"A full diet tray is unsafe until swallowing function has been formally evaluated."},
+9:{A:"While positioning affects venous return generally, the primary goal here is cerebral, not leg, venous drainage.",C:"Aspiration prevention is a secondary benefit of elevation, not the primary reason for 30-degree positioning post-stroke.",D:"Elevating the head can slightly reduce cerebral blood flow while lowering ICP — it doesn't increase it."},
+10:{A:"Sputum culture identifies the organism but isn't the gold standard for diagnosing pneumonia itself.",C:"CBC may show leukocytosis but is nonspecific and doesn't confirm pneumonia.",D:"Pulse oximetry assesses oxygenation status, not the presence of pneumonia."},
+11:{A:"Restricting fluids would thicken secretions further, making them harder to clear.",C:"A cool compress has no effect on secretion viscosity or airway clearance.",D:"Lying flat reduces lung expansion and can worsen secretion pooling."},
+12:{A:"Pseudomonas is more typical of hospital-acquired or ventilator-associated pneumonia, not community-acquired.",B:"Klebsiella is more common in aspiration or hospital-acquired pneumonia, particularly in alcoholics/diabetics.",D:"Staph aureus is a less common community-acquired cause, more associated with post-influenza or IV drug use cases."},
+13:{A:"Supine positioning limits diaphragm excursion and reduces lung expansion.",B:"Trendelenburg position (head down) impairs breathing further and isn't used for respiratory comfort.",D:"Left lateral positioning doesn't maximize lung expansion the way upright positioning does."},
+14:{A:"Bronchoscopy visualizes the airways, not the pleural space where the effusion is located.",C:"Lobectomy is a major surgical resection, not an appropriate first step for a suspected effusion.",D:"Tracheostomy addresses airway access, unrelated to managing a pleural effusion."},
+15:{A:"Chest X-ray can show hyperinflation but doesn't measure airflow limitation to confirm COPD.",B:"ABG shows the physiologic effects of COPD but isn't used to diagnose it.",D:"Sputum culture identifies infection, not the underlying obstructive airflow pattern of COPD."},
+16:{B:"4–6 L/min risks suppressing the hypoxic drive that many chronic COPD clients rely on to breathe.",C:"8–10 L/min is far too high and can precipitate CO2 narcosis in a chronic retainer.",D:"A non-rebreather at 10–15 L/min is reserved for acute severe hypoxemia, not routine COPD oxygen therapy."},
+17:{A:"Dietary fiber has no direct effect on COPD progression.",C:"Limiting fluids isn't recommended; adequate hydration actually helps thin secretions.",D:"Avoiding all activity promotes deconditioning; controlled activity/pulmonary rehab is encouraged instead."},
+18:{A:"Pursed-lip breathing doesn't instantly raise oxygen saturation; its main effect is on airway mechanics.",C:"Heart rate isn't the target of this breathing technique.",D:"Pursed-lip breathing has no role in swallowing function."},
+19:{B:"Pitting edema is more associated with right-sided heart failure/cor pulmonale (\"blue bloater\"), not classic emphysema alone.",C:"Clubbing can occur but isn't the classic hallmark finding — barrel chest is more specific to emphysema.",D:"Ascites is not a typical finding in emphysema itself."},
+20:{A:"Contact precautions are for organisms spread by touch, not airborne droplet nuclei.",B:"Droplet precautions are for larger respiratory particles (like influenza), which don't travel or linger the way TB's droplet nuclei do.",D:"Standard precautions alone are insufficient for an airborne-transmissible disease like TB."},
+21:{B:"Vitamin C has no role in preventing INH-induced neuropathy.",C:"Vitamin D doesn't prevent the peripheral neuropathy associated with INH.",D:"Folic acid isn't the supplement indicated for this specific INH side effect."},
+22:{A:"The Mantoux/PPD test only shows exposure, not active disease.",B:"Chest X-ray supports the diagnosis but can't confirm active TB on its own.",D:"CBC is nonspecific and doesn't confirm active tuberculosis."},
+23:{B:"Hearing loss is more associated with streptomycin, not rifampicin.",C:"Rifampicin doesn't cause blue skin discoloration; it causes orange/red discoloration.",D:"Weight gain isn't a recognized rifampicin side effect."},
+24:{A:"Symptoms often improve before the bacteria are fully eradicated; stopping early risks relapse and resistance.",C:"Two weeks is far short of the required treatment duration (typically 6 months total).",D:"A negative sputum result alone doesn't mean treatment is complete; the full regimen must still be finished."},
+25:{A:"Tumor markers can support monitoring but aren't specific or sensitive enough to confirm a cancer diagnosis.",B:"CT scan shows a mass's location and size but can't confirm malignancy at the cellular level.",D:"PET scan helps with staging and detecting metabolic activity, not definitive tissue diagnosis."},
+26:{A:"Encouraging visitors actually increases infection exposure risk for a neutropenic client.",C:"Dietary fiber doesn't address the infection risk from a critically low ANC.",D:"Warm compresses on injection sites don't address the underlying neutropenia risk."},
+27:{A:"\"N\" doesn't refer to number of tumors; that's not part of the standard TNM definition.",C:"Necrosis level isn't a component of the TNM staging system.",D:"\"New metastasis\" isn't how the TNM system defines N; M already denotes metastasis separately."},
+28:{A:"Waiting 4 hours delays recognition of a potentially life-threatening infection in an immunocompromised client.",C:"Continuing routine care without notification risks missing a rapidly progressing sepsis.",D:"Fluids alone don't address the urgent need to evaluate and treat a possible infection."},
+29:{A:"Occasional mild fatigue is common and not itself a definitive cancer warning sign.",C:"Unexplained weight LOSS, not gain, is the classic cancer warning sign.",D:"Many cancers are painless in their early stages, which is part of why screening matters."},
+30:{A:"FBS reflects glucose at a single point in time, not average control over months.",B:"Random blood glucose is a single snapshot and doesn't reflect long-term control.",D:"OGTT assesses the body's response to a glucose load at one time point, not long-term average control."},
+31:{A:"Giving insulin would further lower blood glucose, worsening the hypoglycemia.",C:"A high-protein snack acts too slowly to correct hypoglycemia quickly.",D:"IV normal saline doesn't address low blood glucose; it doesn't contain dextrose."},
+32:{A:"Cheyne-Stokes is a crescendo-decrescendo pattern with apnea, typically seen in heart failure or brain injury, not DKA.",C:"Biot's respirations are an irregular pattern with periods of apnea, associated with brain stem damage, not DKA's compensatory breathing.",D:"Agonal breathing is an abnormal gasping pattern seen near end of life, not a compensatory metabolic response."},
+33:{A:"Soaking in hot water risks burns since neuropathy reduces the ability to sense temperature.",B:"Walking barefoot increases risk of unnoticed injury due to decreased sensation.",D:"Using a razor to trim calluses risks cuts and injury that can go unnoticed and become infected."},
+34:{A:"Insulin resistance from obesity is the mechanism behind Type 2, not Type 1, diabetes.",C:"Diet alone doesn't cause Type 1 diabetes; it results from autoimmune beta cell destruction.",D:"Chronic pancreatitis can cause secondary diabetes, but it isn't the primary cause of Type 1 diabetes."},
+35:{A:"Serum creatinine alone is affected by muscle mass and hydration, making it less reliable than GFR.",B:"BUN alone can be affected by hydration status, diet, and other factors unrelated to kidney function.",D:"Urine specific gravity reflects urine concentration, not overall kidney filtration function."},
+36:{A:"Absence of pulse or bruit/thrill would actually indicate the fistula has failed, not that it's functioning.",C:"A cool, pale extremity suggests poor perfusion, which is concerning, not a sign of a patent fistula.",D:"Sharp pain on palpation is not an expected or reassuring finding for a healthy fistula."},
+37:{A:"Polycystic kidney disease is a significant but less common cause of CKD compared to diabetes.",C:"Recurrent UTIs can contribute to kidney damage but are not the leading overall cause of CKD.",D:"NSAID-induced nephrotoxicity is a risk factor but not the most common cause of CKD."},
+38:{A:"Cloudy effluent is never a normal finding in peritoneal dialysis exchanges.",C:"Fluid volume deficit doesn't cause the dialysate itself to appear cloudy.",D:"Hypokalemia is an electrolyte imbalance and wouldn't cause visible cloudiness in the effluent."},
+39:{A:"White rice is relatively low in potassium compared to bananas.",C:"Apples are a lower-potassium fruit choice compared to bananas, making them generally more appropriate for a renal diet.",D:"White bread is not a significant source of potassium."},
+40:{B:"Vasopressors are given after fluid resuscitation if hypotension persists, not before cultures are drawn.",C:"Antipyretics manage fever/comfort but don't take priority over obtaining cultures before antibiotics.",D:"Inserting a urinary catheter isn't part of the priority actions before giving antibiotics."},
+41:{A:"30 minutes understates the recommended timeframe in the Hour-1 Bundle.",C:"3 hours is too long a delay for the recommended antibiotic administration window.",D:"6 hours significantly exceeds the recommended window and is associated with increased mortality."},
+42:{B:"Serum sodium reflects fluid/electrolyte balance, not tissue perfusion status.",C:"Serum calcium isn't used to assess perfusion or guide sepsis resuscitation.",D:"Serum albumin reflects nutritional/liver status, not acute tissue hypoperfusion."},
+43:{A:"Cold, clammy skin with hypotension is characteristic of later (\"cold\") septic shock, not the early warm phase.",C:"Cyanosis and bradycardia aren't the typical early presentation of septic shock.",D:"Pallor and hypertension don't match the vasodilation and warmth seen in early sepsis."},
+44:{A:"Dopamine is no longer first-line due to higher arrhythmia risk compared to norepinephrine.",C:"Epinephrine is typically reserved as a second-line agent if norepinephrine alone is insufficient.",D:"Phenylephrine is used more selectively and isn't the first-line choice in septic shock."},
+45:{A:"Lowering BP too quickly to normal range risks cerebral hypoperfusion and ischemic injury.",C:"Oral antihypertensives act too slowly for a hypertensive emergency requiring immediate IV management.",D:"Elevating the legs and waiting an hour delays urgently needed blood pressure control."},
+46:{A:"Hypertension frequently causes no symptoms at all, which is exactly why it's dangerous.",C:"Hypertension can affect people of any age, not only the elderly.",D:"Many people with hypertension have no noticeable symptoms until a complication occurs."},
+47:{B:"Beta-blockers are not typically first-line for uncomplicated hypertension unless another compelling indication exists.",C:"Alpha-blockers are not considered first-line therapy for essential hypertension.",D:"Loop diuretics are generally reserved for fluid overload states, not first-line uncomplicated hypertension management."},
+48:{B:"Hyperkalemia can occur with certain antihypertensives (like ACE inhibitors) but isn't related to position changes.",C:"Tachycardia isn't the effect being prevented by rising slowly; orthostatic hypotension is the actual concern.",D:"Hyperglycemia isn't related to positional changes or this teaching point."},
+49:{B:"Hyperthyroidism is an endocrine condition unrelated to hypertensive target organ damage.",C:"Osteoporosis is not a recognized complication of chronic hypertension.",D:"Peptic ulcer disease is not a target-organ complication of hypertension."}
+};
+
+/* ============ THEME ============ */
+const themeToggleBtn = document.getElementById('themeToggle');
+function applyTheme(t){
+  if(t === 'dark') document.documentElement.setAttribute('data-theme','dark');
+  else document.documentElement.removeAttribute('data-theme');
+}
+(function initTheme(){
+  let saved = null;
+  try{ saved = localStorage.getItem('pnle_theme'); }catch(e){}
+  if(!saved){
+    saved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  applyTheme(saved);
+})();
+themeToggleBtn.addEventListener('click', ()=>{
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const next = isDark ? 'light' : 'dark';
+  applyTheme(next);
+  try{ localStorage.setItem('pnle_theme', next); }catch(e){}
+});
+
+/* ============ TOPIC COLORS (shared across flashcards + quiz, by disease order) ============ */
+const TOPIC_PALETTE = [
+  {r:216,g:72,b:63},   // 0 Ischemic Heart Disease
+  {r:126,g:107,b:214}, // 1 Cerebrovascular
+  {r:46,g:134,b:193},  // 2 Pneumonia
+  {r:15,g:110,b:86},   // 3 COPD
+  {r:176,g:125,b:27},  // 4 TB
+  {r:178,g:58,b:107},  // 5 Cancer
+  {r:201,g:122,b:30},  // 6 Diabetes
+  {r:61,g:90,b:128},   // 7 CKD
+  {r:140,g:47,b:47},   // 8 Sepsis
+  {r:63,g:125,b:63}    // 9 Hypertension
+];
+const TOPIC_INDEX_MAP = {
+  "IHD/MI":0, "ISCHEMIC HEART DISEASE":0, "Ischemic Heart Disease (CAD / MI)":0,
+  "Stroke/CVA":1, "CEREBROVASCULAR DISEASE":1, "Cerebrovascular Disease (Stroke / CVA)":1,
+  "Pneumonia":2, "PNEUMONIA":2, "Pneumonia (Lower Respiratory Tract Infection)":2,
+  "COPD":3, "CHRONIC OBSTRUCTIVE PULMONARY DISEASE":3, "Chronic Obstructive Pulmonary Disease (COPD)":3,
+  "TB":4, "TUBERCULOSIS":4, "Tuberculosis (TB)":4,
+  "Cancer":5, "MALIGNANT NEOPLASMS":5, "Malignant Neoplasms (Cancer)":5,
+  "Diabetes":6, "DIABETES MELLITUS":6, "Diabetes Mellitus":6,
+  "CKD/Dialysis":7, "CHRONIC KIDNEY DISEASE":7, "Chronic Kidney Disease (CKD) & Dialysis":7,
+  "Sepsis":8, "SEPSIS":8,
+  "Hypertension":9, "HYPERTENSIVE DISEASES / COMPLICATIONS OF HYPERTENSION":9, "Hypertensive Diseases / Complications of Hypertension":9
+};
+function topicColor(topicLabel){
+  const idx = TOPIC_INDEX_MAP.hasOwnProperty(topicLabel) ? TOPIC_INDEX_MAP[topicLabel] : 0;
+  return TOPIC_PALETTE[idx];
+}
+function topicIdx(topicLabel){
+  return TOPIC_INDEX_MAP.hasOwnProperty(topicLabel) ? TOPIC_INDEX_MAP[topicLabel] : 0;
+}
+const TOPIC_ICON_PATHS = [
+  'M12 21s-7-4.35-9.5-8.5C1 9 2 5 5.5 5c2 0 3.5 1.5 4.5 3 1-1.5 2.5-3 4.5-3C17.98 5 19 9 21.5 12.5 19 16.65 12 21 12 21z', // 0 heart
+  'M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 003 3M15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-3 3M9 4v16M15 4v16', // 1 brain
+  'M12 2v6M12 8c-2 0-4 2-4 5v6a3 3 0 003 3h1V8zM12 8c2 0 4 2 4 5v6a3 3 0 01-3 3h-1V8z', // 2 lungs
+  'M4 8h11a3 3 0 100-6M4 12h15a3 3 0 110 6h-2M4 16h9a3 3 0 100 6', // 3 wind (COPD)
+  'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', // 4 microbe (TB)
+  'M12 3c-1.5 2-1.5 4 0 6M12 3c1.5 2 1.5 4 0 6M9 9l-4 10a2 2 0 002.8 2.6L12 17l4.2 4.6A2 2 0 0019 19L15 9', // 5 ribbon (cancer)
+  'M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z', // 6 droplet (diabetes)
+  'M9 3C6 3 4 6 4 10c0 5 2 8 2 11M15 3c3 0 5 3 5 7 0 5-2 8-2 11M9 3c2 1 3 3 3 6s-1 5-3 7M15 3c-2 1-3 3-3 6s1 5 3 7', // 7 kidney (CKD)
+  'M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4zM12 8v5M12 16h.01', // 8 shield-alert (sepsis)
+  'M4 12a8 8 0 1116 0M4 12h1M19 12h1M12 4v1M12 12l4-4' // 9 gauge (hypertension)
+];
+function topicIconSVG(topicLabel){
+  const idx = topicIdx(topicLabel);
+  return `<svg class="topic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TOPIC_ICON_PATHS[idx]}"/></svg>`;
+}
+function isDarkMode(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
+function applyTopicColorTo(tagEl, stripEl, topicLabel){
+  const c = topicColor(topicLabel);
+  const dark = isDarkMode();
+  const alpha = dark ? 0.30 : 0.14;
+  tagEl.style.background = `rgba(${c.r},${c.g},${c.b},${alpha})`;
+  tagEl.style.color = `rgb(${c.r},${c.g},${c.b})`;
+  tagEl.innerHTML = topicIconSVG(topicLabel) + `<span>${topicLabel}</span>`;
+  if(stripEl) stripEl.style.background = `rgb(${c.r},${c.g},${c.b})`;
+}
+
+/* ============ ECG PULSE ============ */
+const ecgWrap = document.getElementById('ecgWrap');
+const ecgPath = document.getElementById('ecgPath');
+function pulseECG(kind){
+  if(REDUCED_MOTION) return;
+  ecgPath.classList.remove('blip-good','blip-bad');
+  ecgWrap.classList.remove('shake-bad');
+  void ecgPath.offsetWidth;
+  if(kind === 'good'){
+    ecgPath.classList.add('blip-good');
+  } else {
+    ecgPath.classList.add('blip-bad');
+    ecgWrap.classList.add('shake-bad');
+  }
+  setTimeout(()=>{ ecgPath.classList.remove('blip-good','blip-bad'); ecgWrap.classList.remove('shake-bad'); }, 650);
+}
+
+/* ============ CONFETTI ============ */
+const confettiCanvas = document.getElementById('confettiCanvas');
+const cctx = confettiCanvas.getContext('2d');
+function resizeConfettiCanvas(){
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+resizeConfettiCanvas();
+window.addEventListener('resize', resizeConfettiCanvas);
+
+function fireConfetti(topicLabel){
+  if(REDUCED_MOTION) return;
+  let colors;
+  if(topicLabel){
+    const c = topicColor(topicLabel);
+    const lighten = (v)=>Math.min(255, v+45);
+    const darken = (v)=>Math.max(0, v-35);
+    colors = [
+      `rgb(${c.r},${c.g},${c.b})`,
+      `rgb(${lighten(c.r)},${lighten(c.g)},${lighten(c.b)})`,
+      `rgb(${darken(c.r)},${darken(c.g)},${darken(c.b)})`
+    ];
+  } else {
+    colors = ['#0F6E56','#D8483F','#BA7517','#3FCBA3','#6B5FD1'];
+  }
+  const particles = [];
+  const originX = confettiCanvas.width/2;
+  for(let i=0;i<50;i++){
+    particles.push({
+      x: originX + (Math.random()-0.5)*120,
+      y: 140 + Math.random()*20,
+      vx: (Math.random()-0.5)*6,
+      vy: -Math.random()*6 - 3,
+      size: 4 + Math.random()*4,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*Math.PI*2,
+      vrot: (Math.random()-0.5)*0.3,
+      life: 1
+    });
+  }
+  let frame = 0;
+  const maxFrames = 70;
+  function step(){
+    frame++;
+    cctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+    particles.forEach(p=>{
+      p.vy += 0.18;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      p.life = Math.max(0, 1 - frame/maxFrames);
+      cctx.save();
+      cctx.globalAlpha = p.life;
+      cctx.translate(p.x, p.y);
+      cctx.rotate(p.rot);
+      cctx.fillStyle = p.color;
+      cctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+      cctx.restore();
+    });
+    if(frame < maxFrames) requestAnimationFrame(step);
+    else cctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ============ MODE SWITCH ============ */
+const flashcardsView = document.getElementById('flashcardsView');
+const quizView = document.getElementById('quizView');
+const modeFlashBtn = document.getElementById('modeFlashBtn');
+const modeQuizBtn = document.getElementById('modeQuizBtn');
+
+function setMode(mode){
+  const doSwitch = ()=>{
+    if(mode === 'flashcards'){
+      flashcardsView.style.display = '';
+      quizView.style.display = 'none';
+      modeFlashBtn.classList.add('active'); modeFlashBtn.setAttribute('aria-selected','true');
+      modeQuizBtn.classList.remove('active'); modeQuizBtn.setAttribute('aria-selected','false');
+    } else {
+      flashcardsView.style.display = 'none';
+      quizView.style.display = '';
+      modeQuizBtn.classList.add('active'); modeQuizBtn.setAttribute('aria-selected','true');
+      modeFlashBtn.classList.remove('active'); modeFlashBtn.setAttribute('aria-selected','false');
+    }
+  };
+  if(REDUCED_MOTION){ doSwitch(); return; }
+  const mainEl = document.querySelector('main');
+  mainEl.style.transition = 'opacity 0.2s ease';
+  mainEl.style.opacity = '0';
+  setTimeout(()=>{
+    doSwitch();
+    requestAnimationFrame(()=>{ mainEl.style.opacity = '1'; });
+  }, 200);
+}
+modeFlashBtn.addEventListener('click', ()=>setMode('flashcards'));
+modeQuizBtn.addEventListener('click', ()=>setMode('quiz'));
+
+
+/* =========================================================
+   FLASHCARDS ENGINE
+   ========================================================= */
+let DATA = QUICK_DATA.map((c,i)=>({...c, id:i}));
+let currentDeck = "quick";
+function storageKey(){ return "pnle_flashcard_progress_" + currentDeck + "_v1"; }
+function loadProgress(){
+  try{ const raw = localStorage.getItem(storageKey()); return raw ? JSON.parse(raw) : {}; }catch(e){ return {}; }
+}
+function saveProgress(p){ try{ localStorage.setItem(storageKey(), JSON.stringify(p)); }catch(e){} }
+
+let progress = loadProgress();
+let order = DATA.map(c=>c.id);
+let idx = 0;
+let flipped = false;
+let currentFilter = "all";
+let reviewModeOn = false;
+let animLock = false;
+let firedThresholds = new Set();
+let sawWrapThisPass = false;
+
+const cardEl = document.getElementById('card');
+const cardMotion = document.getElementById('cardMotion');
+const tiltWrap = document.getElementById('tiltWrap');
+const tagFront = document.getElementById('tagFront');
+const tagBack = document.getElementById('tagBack');
+const stripFront = document.getElementById('stripFront');
+const stripBack = document.getElementById('stripBack');
+const textFront = document.getElementById('textFront');
+const textBack = document.getElementById('textBack');
+const counterEl = document.getElementById('cardCounter');
+const topicFilter = document.getElementById('topicFilter');
+const knownCountEl = document.getElementById('knownCount');
+const reviewCountEl = document.getElementById('reviewCount');
+const progressFill = document.getElementById('progressFill');
+const reviewModeBtn = document.getElementById('reviewModeBtn');
+const hintKnow = document.getElementById('hintKnow');
+const hintReview = document.getElementById('hintReview');
+const deckToast = document.getElementById('deckToast');
+
+function byId(id){ return DATA.find(c=>c.id===id); }
+function activeIds(){
+  let ids = order.filter(id=>{
+    const c = byId(id);
+    return currentFilter==="all" || c.t===currentFilter;
+  });
+  if(reviewModeOn) ids = ids.filter(id => progress[id]==='review');
+  return ids;
+}
+
+function animateCount(el, from, to){
+  if(from === to){ el.textContent = to; return; }
+  if(REDUCED_MOTION){ el.textContent = to; return; }
+  const dur = 350; const start = performance.now();
+  function step(now){
+    const t = Math.min(1, (now-start)/dur);
+    const eased = 1 - Math.pow(1-t, 3);
+    el.textContent = Math.round(from + (to-from)*eased);
+    if(t < 1) requestAnimationFrame(step);
+    else{ el.textContent = to; el.classList.add('bump'); setTimeout(()=>el.classList.remove('bump'), 260); }
+  }
+  requestAnimationFrame(step);
+}
+
+let prevKnown = 0, prevReview = 0;
+function updateStats(pulseBar){
+  const known = Object.values(progress).filter(v=>v==='known').length;
+  const review = Object.values(progress).filter(v=>v==='review').length;
+  animateCount(knownCountEl, prevKnown, known);
+  animateCount(reviewCountEl, prevReview, review);
+  const pct = Math.round((known/DATA.length)*100);
+  progressFill.style.width = pct + "%";
+  if(pulseBar && !REDUCED_MOTION){
+    progressFill.classList.remove('pulse'); void progressFill.offsetWidth; progressFill.classList.add('pulse');
+  }
+  if(pulseBar && known > prevKnown){
+    [25,50,75,100].forEach(t=>{
+      const key = currentDeck+"-"+t;
+      if(pct >= t && !firedThresholds.has(key)){
+        firedThresholds.add(key);
+        fireConfetti();
+      }
+    });
+  }
+  prevKnown = known; prevReview = review;
+}
+
+function renderContent(){
+  const ids = activeIds();
+  if(ids.length===0){
+    textFront.textContent = "No cards here yet — try another filter.";
+    textBack.textContent = "No cards here yet — try another filter.";
+    tagFront.textContent = "—"; tagBack.textContent = "—";
+    counterEl.textContent = "0 of 0";
+    updateStats(false);
+    return;
+  }
+  if(idx >= ids.length) idx = 0;
+  if(idx < 0) idx = ids.length - 1;
+  const card = byId(ids[idx]);
+  applyTopicColorTo(tagFront, stripFront, card.t);
+  applyTopicColorTo(tagBack, stripBack, card.t);
+  textFront.textContent = card.f;
+  textBack.textContent = card.b;
+  textFront.style.animation = 'none'; void textFront.offsetWidth; textFront.style.animation = '';
+  textBack.style.animation = 'none'; void textBack.offsetWidth; textBack.style.animation = '';
+  counterEl.textContent = "Card " + (idx+1) + " of " + ids.length;
+  cardEl.classList.toggle('flipped', flipped);
+  updateStats(false);
+}
+function render(){ renderContent(); }
+
+function showDeckToast(){
+  if(REDUCED_MOTION){ return; }
+  deckToast.classList.add('show');
+  setTimeout(()=>deckToast.classList.remove('show'), 2200);
+}
+
+function slideTo(newIdx, direction, entryOnly){
+  if(animLock) return;
+  const ids = activeIds();
+  if(ids.length <= 1){ idx = newIdx; flipped=false; renderContent(); return; }
+
+  if(REDUCED_MOTION){ idx = newIdx; flipped = false; renderContent(); return; }
+
+  animLock = true;
+  const inX = direction > 0 ? 28 : -28;
+
+  function doEntry(){
+    idx = newIdx; flipped = false; renderContent();
+    cardMotion.style.transition = 'none';
+    cardMotion.style.transform = `translateX(${inX}px)`;
+    cardMotion.style.opacity = '0';
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        cardMotion.style.transition = '';
+        cardMotion.style.transform = 'translateX(0)';
+        cardMotion.style.opacity = '1';
+        setTimeout(()=>{ animLock = false; }, 280);
+      });
+    });
+  }
+
+  if(entryOnly){
+    doEntry();
+  } else {
+    const outX = direction > 0 ? -28 : 28;
+    cardMotion.style.transition = '';
+    cardMotion.style.transform = `translateX(${outX}px)`;
+    cardMotion.style.opacity = '0';
+    setTimeout(doEntry, 260);
+  }
+}
+
+function flip(){ flipped = !flipped; cardEl.classList.toggle('flipped', flipped); }
+
+function next(entryOnly){
+  const ids = activeIds();
+  if(ids.length===0) return;
+  let n = idx+1;
+  if(n>=ids.length){
+    n = 0;
+    if(!reviewModeOn) showDeckToast();
+  }
+  slideTo(n, 1, entryOnly);
+}
+function prev(){
+  const ids = activeIds();
+  if(ids.length===0) return;
+  let n = idx-1; if(n<0) n=ids.length-1;
+  slideTo(n, -1, false);
+}
+
+function markCurrent(status, btnEl, viaSwipe){
+  const ids = activeIds();
+  if(ids.length===0) return;
+  const id = ids[idx];
+  progress[id] = status;
+  saveProgress(progress);
+  if(btnEl && !REDUCED_MOTION){
+    btnEl.classList.remove('flash'); void btnEl.offsetWidth; btnEl.classList.add('flash');
+  }
+  pulseECG(status === 'known' ? 'good' : 'bad');
+  updateStats(true);
+  next(!!viaSwipe);
+}
+
+function shuffleDeck(){
+  const icon = document.getElementById('shuffleIcon');
+  if(icon && !REDUCED_MOTION){ icon.classList.remove('icon-spin'); void icon.offsetWidth; icon.classList.add('icon-spin'); }
+  for(let i=order.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  idx=0; flipped=false; renderContent();
+}
+
+function resetProgress(){
+  if(!confirm("Reset all mastered/review progress for this deck? This cannot be undone.")) return;
+  progress = {}; saveProgress(progress);
+  prevKnown = 0; prevReview = 0;
+  firedThresholds.forEach(k=>{ if(k.startsWith(currentDeck+"-")) firedThresholds.delete(k); });
+  renderContent();
+}
+
+function toggleReviewMode(){
+  reviewModeOn = !reviewModeOn;
+  reviewModeBtn.style.background = reviewModeOn ? "var(--tag-bg-default)" : "";
+  reviewModeBtn.style.borderColor = reviewModeOn ? "var(--teal)" : "";
+  idx = 0; flipped = false; renderContent();
+}
+
+function rebuildTopicFilter(){
+  topicFilter.innerHTML = "";
+  const allOpt = document.createElement('option'); allOpt.value = "all"; allOpt.textContent = "All topics";
+  topicFilter.appendChild(allOpt);
+  [...new Set(DATA.map(c=>c.t))].forEach(t=>{
+    const opt = document.createElement('option'); opt.value = t; opt.textContent = t;
+    topicFilter.appendChild(opt);
+  });
+  currentFilter = "all";
+}
+
+function fadeSwap(fn){
+  if(REDUCED_MOTION){ fn(); return; }
+  cardMotion.style.transition = 'opacity 0.18s ease';
+  cardMotion.style.opacity = '0';
+  setTimeout(()=>{ fn(); requestAnimationFrame(()=>{ cardMotion.style.opacity = '1'; }); }, 180);
+}
+
+function switchDeck(deckName){
+  fadeSwap(()=>{
+    currentDeck = deckName;
+    DATA = (deckName === "quick" ? QUICK_DATA : FULL_DATA).map((c,i)=>({...c, id:i}));
+    order = DATA.map(c=>c.id);
+    progress = loadProgress();
+    prevKnown = 0; prevReview = 0;
+    idx = 0; flipped = false; reviewModeOn = false;
+    reviewModeBtn.style.background = ""; reviewModeBtn.style.borderColor = "";
+    document.getElementById('deckTotal').textContent = DATA.length;
+    rebuildTopicFilter();
+    renderContent();
+  });
+}
+
+/* ---- Swipe / drag gesture ---- */
+let dragging = false, dragStartX = 0, dragStartY = 0, dragDX = 0, dragAxisLocked = null;
+const SWIPE_THRESHOLD = 90;
+
+cardMotion.addEventListener('pointerdown', (e)=>{
+  if(animLock) return;
+  dragging = true; dragAxisLocked = null;
+  dragStartX = e.clientX; dragStartY = e.clientY; dragDX = 0;
+  cardMotion.style.transition = 'none';
+  try{ cardMotion.setPointerCapture(e.pointerId); }catch(err){}
+});
+cardMotion.addEventListener('pointermove', (e)=>{
+  if(!dragging) return;
+  const dx = e.clientX - dragStartX;
+  const dy = e.clientY - dragStartY;
+  if(dragAxisLocked === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)){
+    dragAxisLocked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  }
+  if(dragAxisLocked !== 'x') return;
+  dragDX = dx;
+  const rot = Math.max(-14, Math.min(14, dx/12));
+  cardMotion.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+  const t = Math.max(0, Math.min(1, Math.abs(dx)/120));
+  if(dx > 0){ hintKnow.style.opacity = t; hintReview.style.opacity = 0; }
+  else if(dx < 0){ hintReview.style.opacity = t; hintKnow.style.opacity = 0; }
+});
+function endDrag(e){
+  if(!dragging) return;
+  dragging = false;
+  hintKnow.style.opacity = 0; hintReview.style.opacity = 0;
+  if(dragAxisLocked !== 'x'){
+    cardMotion.style.transition = '';
+    cardMotion.style.transform = 'translateX(0) rotate(0deg)';
+    return;
+  }
+  if(Math.abs(dragDX) > SWIPE_THRESHOLD){
+    const flyDir = dragDX > 0 ? 1 : -1;
+    cardMotion.style.transition = 'transform 0.32s var(--ease-out), opacity 0.32s var(--ease-out)';
+    cardMotion.style.transform = `translateX(${flyDir*480}px) rotate(${flyDir*20}deg)`;
+    cardMotion.style.opacity = '0';
+    const status = flyDir > 0 ? 'known' : 'review';
+    const btn = flyDir > 0 ? document.getElementById('knowBtn') : document.getElementById('reviewBtn');
+    setTimeout(()=>{ markCurrent(status, btn, true); }, 260);
+  } else {
+    cardMotion.style.transition = '';
+    cardMotion.style.transform = 'translateX(0) rotate(0deg)';
+  }
+}
+cardMotion.addEventListener('pointerup', endDrag);
+cardMotion.addEventListener('pointercancel', endDrag);
+
+/* click-to-flip: only when it wasn't a drag */
+cardEl.addEventListener('click', ()=>{
+  if(Math.abs(dragDX) > 6) { dragDX = 0; return; }
+  flip();
+});
+cardEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); flip(); } });
+
+/* ---- 3D tilt (desktop pointer only) ---- */
+tiltWrap.addEventListener('pointermove', (e)=>{
+  if(dragging || e.pointerType === 'touch') return;
+  const rect = tiltWrap.getBoundingClientRect();
+  const px = (e.clientX - rect.left)/rect.width - 0.5;
+  const py = (e.clientY - rect.top)/rect.height - 0.5;
+  tiltWrap.style.transform = `rotateX(${(-py*6).toFixed(2)}deg) rotateY(${(px*6).toFixed(2)}deg)`;
+});
+tiltWrap.addEventListener('pointerleave', ()=>{
+  tiltWrap.style.transform = 'rotateX(0) rotateY(0)';
+});
+
+document.getElementById('flipBtn').addEventListener('click', flip);
+document.getElementById('nextBtn').addEventListener('click', ()=>next(false));
+document.getElementById('prevBtn').addEventListener('click', prev);
+document.getElementById('shuffleBtn').addEventListener('click', shuffleDeck);
+document.getElementById('resetBtn').addEventListener('click', resetProgress);
+document.getElementById('knowBtn').addEventListener('click', (e)=>markCurrent('known', e.currentTarget, false));
+document.getElementById('reviewBtn').addEventListener('click', (e)=>markCurrent('review', e.currentTarget, false));
+reviewModeBtn.addEventListener('click', toggleReviewMode);
+document.getElementById('deckSelect').addEventListener('change', (e)=>switchDeck(e.target.value));
+topicFilter.addEventListener('change', (e)=>{
+  fadeSwap(()=>{ currentFilter = e.target.value; idx = 0; flipped = false; renderContent(); });
+});
+
+document.addEventListener('keydown', (e)=>{
+  if(e.target.tagName === 'SELECT') return;
+  if(flashcardsView.style.display === 'none') return;
+  if(e.key === 'ArrowRight') next(false);
+  if(e.key === 'ArrowLeft') prev();
+});
+
+/* ---- Fullscreen ---- */
+const appRoot = document.getElementById('appRoot');
+const fsBtn = document.getElementById('fullscreenBtn');
+const fsIconPath = document.getElementById('fsIconPath');
+const ICON_EXPAND = "M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3";
+const ICON_COLLAPSE = "M9 3v4a1 1 0 01-1 1H4M20 9h-4a1 1 0 01-1-1V4M15 21v-4a1 1 0 011-1h4M4 15h4a1 1 0 011 1v4";
+function isFullscreen(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function updateFsIcon(){
+  fsIconPath.setAttribute('d', isFullscreen() ? ICON_COLLAPSE : ICON_EXPAND);
+  fsBtn.setAttribute('aria-label', isFullscreen() ? 'Exit full screen' : 'Enter full screen');
+}
+function toggleFullscreen(){
+  if(!isFullscreen()){
+    const req = appRoot.requestFullscreen || appRoot.webkitRequestFullscreen;
+    if(req) req.call(appRoot);
+  } else {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if(exit) exit.call(document);
+  }
+}
+fsBtn.addEventListener('click', (e)=>{ e.stopPropagation(); toggleFullscreen(); });
+document.addEventListener('fullscreenchange', updateFsIcon);
+document.addEventListener('webkitfullscreenchange', updateFsIcon);
+
+
+/* =========================================================
+   QUIZ ENGINE
+   ========================================================= */
+let quizMasterOrder = QUIZ_DATA.map(q=>q.id);
+let quizOrder = quizMasterOrder.slice();
+let quizFilter = "all";
+let quizIdx = 0;
+let quizAnswered = false;
+let quizFinished = false;
+let quizScore = { correct:0, total:0 };
+let quizTopicStats = {};
+let quizStreak = 0;
+let quizTimerEnabled = false;
+let quizTimerSeconds = 0;
+let quizTimerHandle = null;
+let quizMissedIds = [];       // accumulates wrong answers during the CURRENT pass
+let quizLastMissedIds = [];   // snapshot taken when a pass finishes, used by "Retry missed"
+
+const quizTopicFilter = document.getElementById('quizTopicFilter');
+const quizScoreNum = document.getElementById('quizScoreNum');
+const quizScoreTotal = document.getElementById('quizScoreTotal');
+const quizProgressFill = document.getElementById('quizProgressFill');
+const quizQuestionArea = document.getElementById('quizQuestionArea');
+const quizSummaryArea = document.getElementById('quizSummaryArea');
+const quizTopicTag = document.getElementById('quizTopicTag');
+const quizProgressText = document.getElementById('quizProgressText');
+const quizQuestionText = document.getElementById('quizQuestionText');
+const quizChoicesEl = document.getElementById('quizChoices');
+const rationaleWrap = document.getElementById('rationaleWrap');
+const rationaleBox = document.getElementById('rationaleBox');
+const quizNextBtn = document.getElementById('quizNextBtn');
+const timerSwitch = document.getElementById('timerSwitch');
+const tMin = document.getElementById('tMin');
+const tSec = document.getElementById('tSec');
+const streakBadge = document.getElementById('streakBadge');
+const streakCountEl = document.getElementById('streakCount');
+const quizRingFill = document.getElementById('quizRingFill');
+const RING_CIRCUMFERENCE = 94.2;
+
+function quizById(id){ return QUIZ_DATA.find(q=>q.id===id); }
+function quizActiveIds(){
+  return quizOrder.filter(id => quizFilter === "all" || quizById(id).topic === quizFilter);
+}
+
+/* Shuffle answer-choice positions per question, so the correct letter
+   isn't always the same across attempts (prevents position-memorizing) */
+let quizShuffledChoices = {}; // id -> { choices: ["A. text", ...], answer: "B" }
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function buildShuffledChoices(item){
+  const letters = ['A','B','C','D'];
+  const plain = item.choices.map(c => ({
+    text: c.slice(c.indexOf('.')+1).trim(),
+    wasCorrect: c.trim().charAt(0) === item.answer
+  }));
+  const shuffled = shuffleArray(plain);
+  let newAnswer = 'A';
+  const relettered = shuffled.map((c, i)=>{
+    if(c.wasCorrect) newAnswer = letters[i];
+    return letters[i] + '. ' + c.text;
+  });
+  return { choices: relettered, answer: newAnswer };
+}
+function refreshAllShuffledChoices(){
+  quizShuffledChoices = {};
+  QUIZ_DATA.forEach(item=>{ quizShuffledChoices[item.id] = buildShuffledChoices(item); });
+}
+
+function rebuildQuizTopicFilter(){
+  quizTopicFilter.innerHTML = "";
+  const allOpt = document.createElement('option'); allOpt.value = "all"; allOpt.textContent = "All topics";
+  quizTopicFilter.appendChild(allOpt);
+  [...new Set(QUIZ_DATA.map(q=>q.topic))].forEach(t=>{
+    const opt = document.createElement('option'); opt.value = t; opt.textContent = t;
+    quizTopicFilter.appendChild(opt);
+  });
+  quizFilter = "all";
+}
+
+function tickDigit(el, newVal){
+  if(el.textContent === newVal) return;
+  el.textContent = newVal;
+  if(!REDUCED_MOTION){
+    el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+  }
+}
+function startTimer(){
+  stopTimer();
+  quizTimerHandle = setInterval(()=>{
+    quizTimerSeconds++;
+    const m = String(Math.floor(quizTimerSeconds/60)).padStart(2,'0');
+    const s = String(quizTimerSeconds%60).padStart(2,'0');
+    tickDigit(tMin, m);
+    tickDigit(tSec, s);
+  }, 1000);
+}
+function stopTimer(){ if(quizTimerHandle){ clearInterval(quizTimerHandle); quizTimerHandle = null; } }
+function resetTimer(){
+  quizTimerSeconds = 0; tMin.textContent = "00"; tSec.textContent = "00";
+  if(quizTimerEnabled) startTimer(); else stopTimer();
+}
+timerSwitch.addEventListener('click', ()=>{
+  quizTimerEnabled = !quizTimerEnabled;
+  timerSwitch.classList.toggle('on', quizTimerEnabled);
+  try{ localStorage.setItem('pnle_quiz_timer', quizTimerEnabled ? 'on':'off'); }catch(e){}
+  if(quizTimerEnabled && !quizFinished) startTimer(); else stopTimer();
+});
+(function initTimerPref(){
+  let saved = null;
+  try{ saved = localStorage.getItem('pnle_quiz_timer'); }catch(e){}
+  quizTimerEnabled = saved === 'on';
+  timerSwitch.classList.toggle('on', quizTimerEnabled);
+})();
+
+function renderQuizQuestion(){
+  const ids = quizActiveIds();
+  if(ids.length === 0){
+    quizQuestionText.textContent = "No questions here — try another filter.";
+    quizChoicesEl.innerHTML = "";
+    quizProgressText.textContent = "0 of 0";
+    return;
+  }
+  if(quizIdx >= ids.length) quizIdx = 0;
+  const item = quizById(ids[quizIdx]);
+  const shuffled = quizShuffledChoices[item.id] || buildShuffledChoices(item);
+  quizAnswered = false;
+  applyTopicColorTo(quizTopicTag, null, item.topic);
+  quizQuestionText.textContent = item.q;
+  quizProgressText.textContent = "Question " + (quizIdx+1) + " of " + ids.length;
+  quizProgressFill.style.width = (((quizIdx)/ids.length)*100) + "%";
+  const ringFrac = quizIdx / ids.length;
+  quizRingFill.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - ringFrac)).toFixed(1);
+
+  quizChoicesEl.innerHTML = "";
+  shuffled.choices.forEach(choiceText=>{
+    const letter = choiceText.trim().charAt(0);
+    const label = choiceText.slice(choiceText.indexOf('.')+1).trim();
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-letter">${letter}</span><span>${label}</span>`;
+    btn.addEventListener('click', ()=>selectChoice(item, letter, shuffled.answer, btn));
+    quizChoicesEl.appendChild(btn);
+  });
+
+  rationaleWrap.classList.remove('open');
+  rationaleBox.innerHTML = "";
+  quizNextBtn.disabled = true;
+  quizNextBtn.textContent = "Answer to continue";
+}
+
+function selectChoice(item, letter, correctLetter, btnEl){
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const correct = letter === correctLetter;
+
+  quizScore.total++;
+  if(correct) quizScore.correct++;
+  else if(!quizMissedIds.includes(item.id)) quizMissedIds.push(item.id);
+  if(!quizTopicStats[item.topic]) quizTopicStats[item.topic] = {correct:0,total:0};
+  quizTopicStats[item.topic].total++;
+  if(correct) quizTopicStats[item.topic].correct++;
+
+  Array.from(quizChoicesEl.children).forEach(btn=>{
+    const btnLetter = btn.querySelector('.choice-letter').textContent;
+    btn.disabled = true;
+    if(btnLetter === correctLetter){
+      btn.classList.add('correct');
+      const icon = document.createElement('span');
+      icon.className = 'choice-icon';
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>';
+      btn.appendChild(icon);
+    } else if(btnLetter === letter){
+      btn.classList.add('incorrect');
+      const icon = document.createElement('span');
+      icon.className = 'choice-icon';
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      btn.appendChild(icon);
+    } else {
+      btn.classList.add('dim');
+    }
+  });
+
+  rationaleBox.innerHTML = `<b>${correct ? "Correct." : "Not quite."}</b> ${item.rationale}`;
+  if(!correct){
+    // find the ORIGINAL letter for the picked (shuffled) choice text, to look up its explanation
+    const pickedBtn = Array.from(quizChoicesEl.children).find(b=>b.querySelector('.choice-letter').textContent === letter);
+    const pickedText = pickedBtn ? pickedBtn.querySelector('span:last-child').textContent.trim() : "";
+    const originalChoice = item.choices.find(c => c.slice(c.indexOf('.')+1).trim() === pickedText);
+    const originalLetter = originalChoice ? originalChoice.trim().charAt(0) : null;
+    const explain = originalLetter && WRONG_EXPLANATIONS[item.id] ? WRONG_EXPLANATIONS[item.id][originalLetter] : null;
+    if(explain){
+      rationaleBox.innerHTML += `<div class="wrong-explain-box"><b>Why your pick was wrong:</b> ${explain}</div>`;
+    }
+  }
+  requestAnimationFrame(()=>rationaleWrap.classList.add('open'));
+
+  pulseECG(correct ? 'good' : 'bad');
+  animateCount(quizScoreNum, quizScore.correct - (correct?1:0), quizScore.correct);
+  quizScoreTotal.textContent = quizScore.total;
+
+  if(correct){
+    quizStreak++;
+  } else {
+    quizStreak = 0;
+  }
+  if(quizStreak >= 2){
+    streakCountEl.textContent = quizStreak;
+    streakBadge.classList.add('show');
+    streakBadge.classList.remove('tier2','tier3');
+    if(quizStreak >= 7) streakBadge.classList.add('tier3');
+    else if(quizStreak >= 4) streakBadge.classList.add('tier2');
+  } else {
+    streakBadge.classList.remove('show');
+  }
+
+  const ids = quizActiveIds();
+  const isLast = quizIdx >= ids.length - 1;
+  quizNextBtn.disabled = false;
+  quizNextBtn.textContent = isLast ? "Finish set" : "Next question";
+}
+
+function quizNext(){
+  if(!quizAnswered) return;
+  const ids = quizActiveIds();
+  if(quizIdx >= ids.length - 1){
+    finishQuiz();
+  } else {
+    quizIdx++;
+    fadeSwapQuiz(renderQuizQuestion);
+  }
+}
+function fadeSwapQuiz(fn){
+  const card = document.getElementById('quizCard');
+  if(REDUCED_MOTION){ fn(); return; }
+  card.style.transition = 'opacity 0.18s ease';
+  card.style.opacity = '0';
+  setTimeout(()=>{ fn(); requestAnimationFrame(()=>{ card.style.opacity = '1'; }); }, 180);
+}
+
+function finishQuiz(){
+  quizFinished = true;
+  stopTimer();
+  quizQuestionArea.style.display = 'none';
+  quizSummaryArea.style.display = '';
+  const pct = quizScore.total ? Math.round((quizScore.correct/quizScore.total)*100) : 0;
+  const passed = pct >= 75;
+  document.getElementById('summaryScorePct').textContent = pct + "%";
+  document.getElementById('summaryScorePct').className = "summary-score " + (passed ? "pass" : "fail");
+  document.getElementById('summaryScoreFraction').textContent = quizScore.correct + " of " + quizScore.total + " correct";
+  const passLabel = document.getElementById('summaryPassLabel');
+  passLabel.textContent = passed ? "Passing (≥75%)" : "Needs review";
+  passLabel.className = "summary-pass-label " + (passed ? "pass" : "fail");
+
+  const breakdown = document.getElementById('topicBreakdown');
+  breakdown.innerHTML = "";
+  Object.keys(quizTopicStats).forEach(topic=>{
+    const s = quizTopicStats[topic];
+    const p = Math.round((s.correct/s.total)*100);
+    const c = topicColor(topic);
+    const row = document.createElement('div');
+    row.className = 'topic-bar-row';
+    row.innerHTML = `
+      <span class="topic-bar-label">${topic.split(' (')[0]}</span>
+      <span class="topic-bar-track"><span class="topic-bar-fill" style="background:rgb(${c.r},${c.g},${c.b})"></span></span>
+      <span class="topic-bar-pct">${s.correct}/${s.total}</span>
+    `;
+    breakdown.appendChild(row);
+    requestAnimationFrame(()=>{ row.querySelector('.topic-bar-fill').style.width = p + "%"; });
+  });
+
+  quizLastMissedIds = quizMissedIds.slice();
+  const retryBtn = document.getElementById('retryMissedBtn');
+  if(quizLastMissedIds.length > 0){
+    retryBtn.style.display = '';
+    retryBtn.querySelector('.retry-missed-count').textContent = quizLastMissedIds.length;
+  } else {
+    retryBtn.style.display = 'none';
+  }
+
+  if(pct >= 75 && !REDUCED_MOTION) fireConfetti(quizFilter !== "all" ? quizFilter : null);
+}
+
+function retryMissedQuestions(){
+  if(quizLastMissedIds.length === 0) return;
+  quizOrder = shuffleArray(quizLastMissedIds);
+  quizFilter = "all";
+  quizTopicFilter.value = "all";
+  resetQuizPassState();
+  refreshAllShuffledChoices();
+  renderQuizQuestion();
+}
+
+function resetQuizPassState(){
+  quizFinished = false;
+  quizScore = { correct:0, total:0 };
+  quizTopicStats = {};
+  quizStreak = 0;
+  quizIdx = 0;
+  quizMissedIds = [];
+  quizScoreNum.textContent = "0";
+  quizScoreTotal.textContent = "0";
+  quizProgressFill.style.width = "0%";
+  quizRingFill.style.strokeDashoffset = RING_CIRCUMFERENCE;
+  streakBadge.classList.remove('show','tier2','tier3');
+  quizSummaryArea.style.display = 'none';
+  quizQuestionArea.style.display = '';
+  resetTimer();
+}
+
+function restartQuiz(reshuffle){
+  if(reshuffle){
+    for(let i=quizMasterOrder.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [quizMasterOrder[i],quizMasterOrder[j]]=[quizMasterOrder[j],quizMasterOrder[i]]; }
+  }
+  quizOrder = quizMasterOrder.slice();
+  resetQuizPassState();
+  refreshAllShuffledChoices();
+  renderQuizQuestion();
+}
+
+document.getElementById('quizNextBtn').addEventListener('click', quizNext);
+document.getElementById('quizRestartBtn').addEventListener('click', ()=>{
+  const icon = document.getElementById('quizRestartIcon');
+  if(icon && !REDUCED_MOTION){ icon.classList.remove('icon-spin'); void icon.offsetWidth; icon.classList.add('icon-spin'); }
+  restartQuiz(true);
+});
+document.getElementById('retakeBtn').addEventListener('click', ()=>restartQuiz(true));
+document.getElementById('retryMissedBtn').addEventListener('click', retryMissedQuestions);
+document.getElementById('backToFlashBtn').addEventListener('click', ()=>setMode('flashcards'));
+quizTopicFilter.addEventListener('change', (e)=>{
+  quizFilter = e.target.value;
+  quizIdx = 0;
+  restartQuiz(false);
+});
+
+document.addEventListener('keydown', (e)=>{
+  if(quizView.style.display === 'none') return;
+  if(e.target.tagName === 'SELECT') return;
+  const num = parseInt(e.key, 10);
+  if(num >= 1 && num <= 4 && !quizAnswered){
+    const btn = quizChoicesEl.children[num-1];
+    if(btn) btn.click();
+  }
+  const letterMap = {a:0,b:1,c:2,d:3,A:0,B:1,C:2,D:3};
+  if(letterMap.hasOwnProperty(e.key) && !quizAnswered){
+    const btn = quizChoicesEl.children[letterMap[e.key]];
+    if(btn) btn.click();
+  }
+  if(e.key === 'Enter' && quizAnswered){ quizNext(); }
+});
+
+/* ============ INIT ============ */
+document.getElementById('dateTag').textContent = new Date().toLocaleDateString('en-US', { month:'short', year:'numeric' });
+rebuildTopicFilter();
+renderContent();
+rebuildQuizTopicFilter();
+refreshAllShuffledChoices();
+renderQuizQuestion();
+</script>
+</body>
+</html>
